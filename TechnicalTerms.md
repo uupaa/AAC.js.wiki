@@ -36,25 +36,25 @@ ADTS+AAC の基本的な構造は以下のようになっています。
 
 
 ```
-|--------|--------|--------|--------|--------|--------|--------|
-| byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 |
-|--------|--------|--------|--------|--------|--------|--------|
-|11111111|1111    |        |        |        |        |        |  12 bits   Sync word:        `111111111111` (0xFFF)
-|        |    A   |        |        |        |        |        |   1 bit    MPEG version:     `0` = MPEG-4, `1` = MPEG-2
-|        |     00 |        |        |        |        |        |   2 bits   Layer:            `00`
-|        |       B|        |        |        |        |        |   1 bit    CRC protection:   `0` = YES, `1` = NO
-|        |        |CC      |        |        |        |        |   2 bits   Profile:          `00` = Main, `01` = LC, `10` = SSR, `11` = reserved.
-|        |        |  DDDD  |        |        |        |        |   4 bits   Sampling rate:    `0100` = 44100, `0111` = 22050, ... SAMPLING_RATE. (Sampling frequency)
-|        |        |      ~ |        |        |        |        |   1 bit    Private:          `0` = NO, `1` = YES
-|        |        |       F|FF      |        |        |        |   3 bits   Channels:         `000` = CENTER, `001` = LEFT/RIGHT
-|        |        |        |  ~     |        |        |        |   1 bit    Originality:      `0` = YES, `1` = NO
-|        |        |        |   ~    |        |        |        |   1 bit    Home:
-|        |        |        |    ~   |        |        |        |   1 bit    Copyrighted:
-|        |        |        |     ~  |        |        |        |   1 bit    Copyright ID:
-|        |        |        |      HH|HHHHHHHH|HHH     |        |  13 bits   Frame length:     フレームの長さ(ADTS Headerを含む)
-|        |        |        |        |        |   IIIII|IIIIII  |  11 bits   Buffer fullness:  ADTSバッファ残量(??), 0x7FF なら VBR を示唆している
-|        |        |        |        |        |        |      JJ|   2 bits   ??:               データブロックまでの長さ. Number of AAC frames (RDBs) in ADTS frame minus 1, for maximum compatibility always use 1 AAC frame per ADTS frame
-|--------|--------|--------|--------|--------|--------|--------|
+|--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
+| byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 | bits | field name      | note
+|--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
+|11111111|1111    |        |        |        |        |        |  12  | Sync word       | `111111111111` (0xFFF)
+|        |    A   |        |        |        |        |        |   1  | MPEG version    | `0` = MPEG-4, `1` = MPEG-2
+|        |     00 |        |        |        |        |        |   2  | Layer           | `00`
+|        |       B|        |        |        |        |        |   1  | CRC protection  | `0` = YES, `1` = NO
+|        |        |CC      |        |        |        |        |   2  | Profile         | `00` = Main, `01` = LC, `10` = SSR, `11` = reserved.
+|        |        |  DDDD  |        |        |        |        |   4  | Sampling rate   | `0100` = 44100, `0111` = 22050, ... SAMPLING_RATE. (Sampling frequency)
+|        |        |      ~ |        |        |        |        |   1  | Private         | `0` = NO, `1` = YES
+|        |        |       F|FF      |        |        |        |   3  | Channels        | `000` = CENTER, `001` = LEFT/RIGHT
+|        |        |        |  ~     |        |        |        |   1  | Originality     | `0` = YES, `1` = NO
+|        |        |        |   ~    |        |        |        |   1  | Home            |
+|        |        |        |    ~   |        |        |        |   1  | Copyrighted     |
+|        |        |        |     ~  |        |        |        |   1  | Copyright ID    |
+|        |        |        |      HH|HHHHHHHH|HHH     |        |  13  | Frame length    | フレームの長さ(ADTS Headerを含む)
+|        |        |        |        |        |   IIIII|IIIIII  |  11  | Buffer fullness | ADTSバッファ残量(??), 0x7FF なら VBR を示唆している
+|        |        |        |        |        |        |      JJ|   2  | ??              | データブロックまでの長さ. Number of AAC frames (RDBs) in ADTS frame minus 1, for maximum compatibility always use 1 AAC frame per ADTS frame
+|--------|--------|--------|--------|--------|--------|--------|------|-----------------|--------------------------------------
 ```
 
 
