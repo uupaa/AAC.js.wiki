@@ -81,8 +81,31 @@ MPEG-4, AAC-LC, 44.1KHz, L/R の場合はこのような byte パターンにな
 - frame が 233個あればduration は 5.41秒になる
     - 0.02321995464704 * 233 = 5.41024943276032 sec
 
-Mac で `afinfo -r filename.aac` を実行すると、正確な duration を取得することができます。
+Mac で `afinfo -r ` を実行すると、 AAC の正確な duration を取得することができます。
 
+```
+$ afinfo -r test/assets/a000.aac
+
+> File:           test/assets/a000.aac
+> File type ID:   adts
+> Num Tracks:     1
+> ----
+> Data format:     2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
+> Channel layout: Stereo (L R)
+> audio bytes: 43833
+> audio packets: 233
+> estimated duration: 5.410 sec
+> bit rate: 64814 bits per second
+> packet size upper bound: 1536
+> maximum packet size: 305
+> audio data file offset: 0
+> optimized
+> format list:
+> [ 0] format:	  2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
+> Channel layout: Stereo (L R)
+> ----
+
+```
 
 ## Link
 
