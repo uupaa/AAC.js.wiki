@@ -34,9 +34,11 @@ ADTS+AAC の基本的な構造は以下のようになっています。
 
 ## ADTS Header field
 
-+--------+--------+--------+--------+--------+--------+--------+
-|  0 (a) |  1 (b) |  2 (c) |  3 (d) |  4 (e) |  5 (f) |  6 (g) |
-+--------+--------+--------+--------+--------+--------+--------+
+
+```
+|--------|--------|--------|--------|--------|--------|--------|
+| byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 |
+|--------|--------|--------|--------|--------|--------|--------|
 |11111111|1111    |        |        |        |        |        |  12 bits   Sync word:        `111111111111` (0xFFF)
 |        |    A   |        |        |        |        |        |   1 bit    MPEG version:     `0` = MPEG-4, `1` = MPEG-2
 |        |     00 |        |        |        |        |        |   2 bits   Layer:            `00`
@@ -52,7 +54,8 @@ ADTS+AAC の基本的な構造は以下のようになっています。
 |        |        |        |      HH|HHHHHHHH|HHH     |        |  13 bits   Frame length:     フレームの長さ(ADTS Headerを含む)
 |        |        |        |        |        |   IIIII|IIIIII  |  11 bits   Buffer fullness:  ADTSバッファ残量(??), 0x7FF なら VBR を示唆している
 |        |        |        |        |        |        |      JJ|   2 bits   ??:               データブロックまでの長さ. Number of AAC frames (RDBs) in ADTS frame minus 1, for maximum compatibility always use 1 AAC frame per ADTS frame
-+--------+--------+--------+--------+--------+--------+--------+
+|--------|--------|--------|--------|--------|--------|--------|
+```
 
 
 ## Typical ADTS Header
@@ -78,3 +81,4 @@ Mac で `afinfo -r filename.aac` を実行すると、正確な duration を取�
 ## Link
 
 - http://wiki.multimedia.cx/index.php?title=ADTS
+
