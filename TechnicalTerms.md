@@ -4,43 +4,76 @@
 ADTS+AAC の基本的な構造は以下のようになっています。
 
 ```
-+-------------+-----+-----------------------------+     +-------------+-----+------------+
-| ADTS header | CRC | Sample(0) ... Sample(1023)  | ... | ADTS header | CRC | Samples... |
-+-------------+-----+-----------------------------+     +-------------+-----+------------+
+                        +------------++----------------+
+AAC Bitstream format  = | ADTS Frame || ADTS Frame ... |
+                        +------------++----------------+
 
-                    <-----------------------------> = 1 RDBs
-<-------------------------------------------------> = 1 frame
-<----------------------------------------------------------------------------------------> = 1 packet
+                        +------------------+----------+-----------------+
+ADTS Frame            = | ADTS Header (56) | CRC (16) | Raw Data Blocks |
+                        +------------------+----------+-----------------+
+
+                        +---------------+--------+-----------+--------------------+-------------+------------------+
+ADTS Header           = | SyncWord (12) | ID (1) | Layer (2) | CRC Prorection (1) | Profile (2) | SamplingRate (4) |
+(56 bits)               +---------------+--------+-----------+--------------------+-------------+------------------+
+                          +-------------+--------------+-----------------+----------+-----------------+------------------+
+                          | Private (1) | Channels (3) | Originality (1) | Home (1) | Copyrighted (1) | Copyright ID (1) |
+                          +-------------+--------------+-----------------+----------+-----------------+------------------+
+                          +------------------+---------------------+
+                          | FrameLength (13) | BufferFullness (11) |
+                          +------------------+---------------------+
+
+                        +-------------------+
+CRC                   = | CRC-16 value (16) |
+                        +-------------------+
+
+                        +--------------+-----+-----------------+
+Raw Data Blocks       = | AAC Sample 0 | ... | AAC Sample 1023 |
+                        +--------------+-----+-----------------+
 
 ```
 
-- AAC
-    - AAC は ADTS header + CRC + RDBs を1つの単位として構成されています
-    - AAC の duration は `(1 / (SamplingRate)) * 1024 * FrameLength` から計算できます
+```
++-------------+-----+--------------------------------+     +-------------+-----+----------------+
+| ADTS Header | CRC | AAC Sample(0) ... Sample(1023) | ... | ADTS Header | CRC | AAC Samples... |
++-------------+-----+--------------------------------+     +-------------+-----+----------------+
 
-- ADTS header
-    - AAC の各フレーム毎に存在するメタ情報です
-    - 先頭のデータは必ず 0xFFF から始まります。それ以外のデータが現れた場合はエラーでスキップします
+                    <--------------------------------> = 1 Raw Data Blocks
+<----------------------------------------------------> = 1 ADTS Frame
+<-----------------------------------------------------------------------------------------------> = 1 AAC Packet
+
+```
+
+- AAC Bitstream format
+    - AAC Bitstream format は ADTS Frame の集合体です。
+- ADTS Frame
+    - ADTS Frame は ADTS Header + CRC + RDBs を1つの単位として構成されています
+- ADTS Header
+    - AAC Header は ADTSのフレーム毎に存在するメタ情報です
+    - 先頭のデータは必ず SyncWord(0xFFF) から始まります。それ以外のデータが現れた場合はエラーとなります(スキップ対象です)
     - ADTSHeader + CRC + RDBs の全ての長さ(byte数)が ADTSHeader の frame length に格納されています
 - CRC
-    - CRC16
-    - 長さは 0 byte または 2 byte です
-    - ADTSHeader の CRC protection が 0 なら 2byte 分のデータが存在します
-- RDBs (Raw Data Block)
-    - AAC の生データです
-    - 1024 個の sample が格納されています
-    - 長さは frame length - ADTSHeader.length - CRC.length から計算します
-
+    - CRC-16
+    - 長さは 2 byte または 0 byte です
+    - ADTS Header の CRC protection が 0 なら 2byte 分のデータが存在します
+- Raw Data Block (RDBs)
+    - RDBs は AAC の生データ部分です
+    - 1つの RDBs には 1024 個の Sample が格納されています
+    - RDBs はByte長は `FrameLength - ADTSHeader.length - CRC.length` から計算できます
+- AAC duration
+    - AAC の duration は `(1 / (SamplingRate)) * 1024 * FrameLength` から計算できます
+    - duration の簡易計算
+        - `AACPacketLength / SamplingRate(先頭のADTS Headerから取得した値)` で duration を推定することも可能です。この式から得られた duration は不正確で、実際の再生には利用できません
+        - `ffprobe file.aac` で得られる値は推定値です
+        - Chrome の WebAudio API `AudioContext.decodeAudioData` も ffprobe と同じ推定値を返します
 
 ## ADTS Header field
-
 
 ```
 |--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
 | byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 | bits | field name      | note
 |--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
 |11111111|1111    |        |        |        |        |        |  12  | Sync word       | `111111111111` (0xFFF)
-|        |    A   |        |        |        |        |        |   1  | MPEG version    | `0` = MPEG-4, `1` = MPEG-2
+|        |    A   |        |        |        |        |        |   1  | ID              | MPEG version ID. `0` = MPEG-4, `1` = MPEG-2
 |        |     00 |        |        |        |        |        |   2  | Layer           | `00`
 |        |       B|        |        |        |        |        |   1  | CRC protection  | `0` = YES, `1` = NO
 |        |        |CC      |        |        |        |        |   2  | Profile         | `00` = Main, `01` = LC, `10` = SSR, `11` = reserved.
@@ -53,7 +86,7 @@ ADTS+AAC の基本的な構造は以下のようになっています。
 |        |        |        |     ~  |        |        |        |   1  | Copyright ID    |
 |        |        |        |      HH|HHHHHHHH|HHH     |        |  13  | Frame length    | フレームの長さ(ADTS Headerを含む)
 |        |        |        |        |        |   IIIII|IIIIII  |  11  | Buffer fullness | ADTSバッファ残量(??), 0x7FF なら VBR を示唆している
-|        |        |        |        |        |        |      JJ|   2  | ??              | データブロックまでの長さ. Number of AAC frames (RDBs) in ADTS frame minus 1, for maximum compatibility always use 1 AAC frame per ADTS frame
+|        |        |        |        |        |        |      JJ|   2  | RDBs in frame   | フレームに含まれるRDBsの数 - 1の値。最大の互換性を得るには常に0にすべき
 |--------|--------|--------|--------|--------|--------|--------|------|-----------------|--------------------------------------
 ```
 
@@ -110,4 +143,5 @@ $ afinfo -r test/assets/a000.aac
 ## Link
 
 - http://wiki.multimedia.cx/index.php?title=ADTS
+
 
