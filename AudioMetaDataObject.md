@@ -4,7 +4,7 @@ AudioMetaDataObject = {
     profile:            String,                 // "Main" or "LC" or "SSR"
     channels:           Number,                 // 1 / 2 / 3 / 4 / 5 / 5.1 / 7.1
     duration:           Number,                 // duration.
-    frameCount:         frameCount,             // frame count.
+    frameCount:         UINT32,                 // frame count.
     samplingRate:       UINT32,                 // sampling rate (Sampling frequency)
     header:             ADTSHeaderObjectArray,  // ADTS header. [ADTSHeaderObject, ...]
     bufferRange:        UINT32Array,            // AAC buffer ranges. [<begin, end>, ...]
