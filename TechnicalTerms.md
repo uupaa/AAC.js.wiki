@@ -50,7 +50,7 @@ Raw Data Blocks (RDBs):
 - AAC Bitstream format
     - AAC Bitstream format は ADTS Frame の集合体です。
 - ADTS Frame
-    - ADTS Frame は ADTS Header + CRC + Raw Data Blocks(RDBs) を1つの単位として構成されています
+    - ADTS Frame は ADTS Header + CRC + Raw Data Blocks を1つの単位として構成されています
 - ADTS Header
     - AAC Header は ADTSのフレーム毎に存在するメタ情報です
     - 先頭のデータは必ず SyncWord(0xFFF) から始まります。それ以外のデータが現れた場合はエラーとなります(スキップ対象です)
