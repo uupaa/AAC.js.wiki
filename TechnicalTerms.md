@@ -60,9 +60,9 @@ Raw Data Blocks (RDBs):
     - 長さは 2 byte または 0 byte です
     - ADTS Header の CRC protection が 0 なら 2byte 分のデータが存在します
 - Raw Data Block (RDBs)
-    - RDBs は AAC の生データ部分です
-    - 1つの RDBs には 1024 個の Sample が格納されています
-    - RDBs はByte長は `FrameLength - ADTSHeader.length - CRC.length` から計算できます
+    - RDBs は AAC の生データの部分です
+    - 1つの RDBs には 1024 個の Sample が格納されています(HE-AACでは2048個になります)
+    - RDBs の長さは `FrameLength - ADTSHeader.length - CRC.length` から計算できます
 - AAC duration
     - AAC の duration は `(1 / (SamplingRate)) * 1024 * FrameLength` から計算できます
     - duration の簡易計算
@@ -112,7 +112,7 @@ MPEG-4, AAC-LC, 44.1KHz, L/R の場合はこのような byte パターンにな
 - 1秒当りのサンプリング数:
     - 1 sec / 44100 Hz = 0.00002267573696
 
-- 1 frame 当りの長さ(1 frame は 1024 samples):
+- 1 frame 当りの長さ(AAC-LC の 1 frame は 1024 samples):
     - 0.00002267573696 * 1024 samples = 0.02321995464704 (1 frame に 0.02321秒分のデータが格納されている)
 
 - frame が 233個あればduration は 5.41秒になる
