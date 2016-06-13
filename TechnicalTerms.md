@@ -73,25 +73,26 @@ Raw Data Blocks (RDBs):
 ## ADTS Header field
 
 ```
-|--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
-| byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 | bits | field name      | note
-|--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
-|11111111|1111    |        |        |        |        |        |  12  | Sync word       | `111111111111` (0xFFF)
-|        |    A   |        |        |        |        |        |   1  | ID              | MPEG version ID. `0` = MPEG-4, `1` = MPEG-2
-|        |     00 |        |        |        |        |        |   2  | Layer           | `00`
-|        |       B|        |        |        |        |        |   1  | CRC protection  | `0` = YES, `1` = NO
-|        |        |CC      |        |        |        |        |   2  | Profile         | `00` = Main, `01` = LC, `10` = SSR, `11` = reserved.
-|        |        |  DDDD  |        |        |        |        |   4  | Sampling rate   | `0100` = 44100, `0111` = 22050, ... SAMPLING_RATE. (Sampling frequency)
-|        |        |      ~ |        |        |        |        |   1  | Private         | `0` = NO, `1` = YES
-|        |        |       F|FF      |        |        |        |   3  | Channels        | `000` = CENTER, `001` = LEFT/RIGHT
-|        |        |        |  ~     |        |        |        |   1  | Originality     | `0` = YES, `1` = NO
-|        |        |        |   ~    |        |        |        |   1  | Home            |
-|        |        |        |    ~   |        |        |        |   1  | Copyrighted     |
-|        |        |        |     ~  |        |        |        |   1  | Copyright ID    |
-|        |        |        |      HH|HHHHHHHH|HHH     |        |  13  | Frame length    | フレームの長さ(ADTS Headerを含む)
-|        |        |        |        |        |   IIIII|IIIIII  |  11  | Buffer fullness | ADTSバッファ残量(??), 0x7FF なら VBR を示唆している
-|        |        |        |        |        |        |      JJ|   2  | RDBs in frame   | フレームに含まれるRDBsの数 - 1の値。最大の互換性を得るには常に0にすべき
-|--------|--------|--------|--------|--------|--------|--------|------|-----------------|--------------------------------------
+// |--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
+// | byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 | bits | field name      | note
+// |--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
+// |11111111|1111    |        |        |        |        |        |  12  | Sync word       | `111111111111` (0xFFF)
+// |        |    A   |        |        |        |        |        |   1  | ID              | MPEG version ID. `0` = MPEG-4, `1` = MPEG-2
+// |        |     00 |        |        |        |        |        |   2  | Layer           | `00`
+// |        |       B|        |        |        |        |        |   1  | CRC protection  | `0` = YES, `1` = NO
+// |        |        |CC      |        |        |        |        |   2  | Profile         | `00` = Main, `01` = LC, `10` = SSR, `11` = reserved.
+// |        |        |  DDDD  |        |        |        |        |   4  | Sampling rate   | `0100` = 44100, `0111` = 22050, ... SAMPLING_RATE. (Sampling frequency)
+// |        |        |      ~ |        |        |        |        |   1  | Private         | `0` = NO, `1` = YES
+// |        |        |       F|FF      |        |        |        |   3  | Channels        | `000` = CENTER, `001` = FRONT-CENTER, `010` = LEFT/RIGHT
+// |        |        |        |  ~     |        |        |        |   1  | Originality     | `0` = YES, `1` = NO
+// |        |        |        |   ~    |        |        |        |   1  | Home            |
+// |        |        |        |    ~   |        |        |        |   1  | Copyrighted     |
+// |        |        |        |     ~  |        |        |        |   1  | Copyright ID    |
+// |        |        |        |      HH|HHHHHHHH|HHH     |        |  13  | Frame length    | フレームの長さ(ADTS Headerを含む)
+// |        |        |        |        |        |   IIIII|IIIIII  |  11  | Buffer fullness | ADTSバッファ残量(??), 0x7FF なら VBR を示唆している
+// |        |        |        |        |        |        |      JJ|   2  | RDBs in frame   | フレームに含まれるRDBsの数 - 1の値。最大の互換性を得るには常に0にすべき
+// |--------|--------|--------|--------|--------|--------|--------|------|-----------------|--------------------------------------
+
 ```
 
 
