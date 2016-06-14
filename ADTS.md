@@ -8,18 +8,19 @@ If you want [publish to global namespace](https://github.com/uupaa/WebModule/wik
 
 ## API
 
-- [ADTS.parse](#adtsparse) - ADTS+AAC バイナリデータを分解します
+- [ADTS.parse](#adtsparse) - ADTS + RawDataBlocks バイナリデータを分解します
 
 
 ## ADTS.parse
 
-ADTS.parse(**source**:Uint8Array, **cursor**:UINT32 = 0):[AACMetaDataObject](AACMetaDataObject) は、バイナリデータを受け取り、ADTS ヘッダと AAC の生データを格納した RDBs の座標を取り出し、それらをまとめた AACMetaDataObject を返します。
+ADTS.parse(**source**:Uint8Array, **cursor**:UINT32 = 0):[ADTSObject](ADTSObject) は、バイナリデータを受け取り、ADTS ヘッダと AAC の生データを格納した RDBs の座標を取り出し、それらをまとめた ADTSObject を返します。
 
 ```js
 var stream = new Uint8Array(...);
-var aacMetaData = ADTS.parse(stream);
+var adts = ADTS.parse(stream);
 
-console.log( aacMetaData.duration );  // -> 5.410249433106576
+console.log( adts.duration );  // -> 5.410249433106576
 ```
+
 
 
