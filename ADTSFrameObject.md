@@ -1,5 +1,5 @@
 ```js
-- ADTSFrameObject:  - https://github.com/uupaa/AAC.js/wiki/ADTSFrameObject
+- ADTSFrameObject:
     - mpegVersion:          UINT8,              // MPEG Version. 2 (MPEG-2) or 4 (MPEG-4)
     - crcProtection:        Boolean,            // has CRC value
     - audioObjectType:      String,             // "AAC-LC"
