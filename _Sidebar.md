@@ -2,5 +2,5 @@
 
 - [API Spec](ADTS)
     - [ADTSObject](ADTSObject)
-    - [ADTSHeaderObject](ADTSHeaderObject)
+    - [ADTSFrameObject](ADTSFrameObject)
 - [Technical terms](TechnicalTerms)
