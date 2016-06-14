@@ -7,9 +7,9 @@ WebAudio.init(function(audioContext) { // @arg PlayableAudioContext
     FileLoader.toArrayBuffer(sourceFile, function(arrayBuffer) {
 
         var byteStream = new Uint8Array(arrayBuffer);
-        var metaData   = ADTS.parse(byteStream);
+        var adts       = ADTS.parse(byteStream);
 
-        console.log("AAC real duration", metaData.duration);
+        console.log("AAC real duration", adts.duration);
 
         var audioBlob = new Blob([arrayBuffer], { type: "audio/aac" });
         FileLoader.toArrayBuffer(audioBlob, function(arrayBuffer) {
