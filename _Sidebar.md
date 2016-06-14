@@ -1,6 +1,6 @@
 [Spec](Home)
 
 - [API Spec](ADTS)
-    - [AudioMetaDataObject](AudioMetaDataObject)
+    - [ADTSObject](ADTSObject)
     - [ADTSHeaderObject](ADTSHeaderObject)
 - [Technical terms](TechnicalTerms)
