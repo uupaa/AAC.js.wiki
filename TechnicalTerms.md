@@ -145,6 +145,32 @@ $ afinfo -r test/assets/a000.aac
 
 ```
 
+## Encoder Delay
+
+https://developer.apple.com/library/mac/technotes/tn2258/_index.html
+
+- Priming samples + samples of actual audio + Remainder samples
+    - Priming     = 2112 Samples
+    - ActualAudio = variable
+    - Remainder   = Math.max(1024, 1024 - ((2112 + actual) % 1024))
+
+- Example: 2112(priming) + 5389(actual) + 691(remainder) = 8192 = 1024 Samples x 8
+
+```
+        +---+
+        |   | = AAC Frame = AccssUnit = ADTSHeader + RawDataBlocks(1024 Samples)
+        +---+
+
+        ======== AAC Encoded Bit Stream ========
+        +---++---++---++---++---++---++---++---+
+        |   ||   ||   ||   ||   ||   ||   ||   | -> Access Unit (1024 Samples) x 8
+        +---++---++---++---++---++---++---++---+
+
+        |----------|------------------------|--|
+          Priming    Source Audio(PCM Data)   Remainder
+```
+
+
 ## Link
 
 - http://wiki.multimedia.cx/index.php?title=ADTS
