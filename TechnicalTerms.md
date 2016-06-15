@@ -147,7 +147,7 @@ $ afinfo -r test/assets/a000.aac
 
 ## Encoder Delay
 
-https://developer.apple.com/library/mac/technotes/tn2258/_index.html
+AAC の前後には、Priming Samples と Remainder Samples という無音区間が含まれています(Appleの仕様です)。Apple製のツールで作成されたAACにはこれらの無音区間が含まれているため、デコーダはこれらを取り除く必要があります。取り除かずにPCMに変換してしまうと click/pop ノイズとして再生されてしまうでしょう。
 
 - Priming samples + samples of actual audio + Remainder samples
     - Priming     = 2112 Samples
@@ -173,5 +173,8 @@ https://developer.apple.com/library/mac/technotes/tn2258/_index.html
 
 ## Link
 
-- http://wiki.multimedia.cx/index.php?title=ADTS
+- [ADTS](http://wiki.multimedia.cx/index.php?title=ADTS)
+- [Endoder Delay](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
+    - [QuickTime file format Spec](https://developer.apple.com/library/mac/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)
+    - [Chromium issue 513178 - Short m4a sound files not playing through Web Audio API](https://bugs.chromium.org/p/chromium/issues/detail?id=513178)
 
