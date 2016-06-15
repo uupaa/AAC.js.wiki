@@ -147,7 +147,7 @@ $ afinfo -r test/assets/a000.aac
 
 ## Encoder Delay
 
-AAC の前後には、Priming Samples と Remainder Samples という無音区間が含まれています(Appleの仕様です)。Apple製のツールで作成されたAACにはこれらの無音区間が含まれているため、デコーダはこれらを取り除く必要があります。取り除かずにPCMに変換してしまうと click/pop ノイズとして再生されてしまうでしょう。
+AAC の前後には、Priming Samples と Remainder Samples という無音区間が含まれています(Appleの仕様です)。Apple製のツールで作成されたAACにはこれらの無音区間が必ず含まれているため、デコーダはこれらを取り除く必要があります。取り除かずにPCMに変換してしまうと click/pop ノイズとして再生されてしまうでしょう。
 
 - Priming samples + samples of actual audio + Remainder samples
     - Priming     = 2112 Samples
@@ -169,6 +169,26 @@ AAC の前後には、Priming Samples と Remainder Samples という無音区�
         |----------|------------------------|--|
           Priming    Source Audio(PCM Data)   Remainder
 ```
+
+Priming Samples の 2112 というマジックナンバーは、実はエンコーダ毎に異なるとのことです。
+
+| 環境             | Priming Samples |
+|------------------|-----------------|
+| iTunes/QuickTime | 2112            |
+| Nero AAC-LC      | 2624            |
+| Nero HE-AAC      | 2336            |
+| Nero HE-AAC v2   | 2808            |
+| faac             | 1024            |
+| ffaac            | 1024            |
+| libavcodec       | 1024            |
+| libvo-aacenc     | 1600            |
+| [Chrome 52](https://chromium.googlesource.com/chromium/src.git/+/2243d6d6855a7efb494a6383c3d2482bd05c985c%5E%21/#F2)        | 2112            |
+
+> 対応するAAC decoderはそれぞれのpriming framesを仮定し、デコード時に除外するため、注意が必要。
+> 例えばfaacでエンコードされたAACをiTunesでデコードすると 1024 - 2112 = 1088samples分のエンコード前のデータ成分が先頭から欠落する。
+> priming framesはmp4のmeta領域にiTunSMPBが存在するならば、2番目の32bit fieldにその値が示されている。
+>
+> via http://looooooooop.blog35.fc2.com/blog-entry-1106.html
 
 
 ## Link
