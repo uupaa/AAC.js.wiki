@@ -174,7 +174,7 @@ AAC の前後には、Priming Samples と Remainder Samples という無音区�
 ## Link
 
 - [ADTS](http://wiki.multimedia.cx/index.php?title=ADTS)
-- [Endoder Delay](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
+- [Endoder Delay - Apple Technical Note TN2258](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
     - [QuickTime file format Spec](https://developer.apple.com/library/mac/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)
     - [Chromium issue 513178 - Short m4a sound files not playing through Web Audio API](https://bugs.chromium.org/p/chromium/issues/detail?id=513178)
 
