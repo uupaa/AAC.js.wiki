@@ -170,6 +170,8 @@ AAC の前後には、Priming Samples と Remainder Samples という無音区�
           Priming    Source Audio(PCM Data)   Remainder
 ```
 
+![](https://gyazo.com/73362f21b85b88166ea34ed5476ff8d9.png)
+
 Priming Samples の 2112 というマジックナンバーは、実はエンコーダ毎に異なるとのことです。
 
 | 環境             | Priming Samples |
