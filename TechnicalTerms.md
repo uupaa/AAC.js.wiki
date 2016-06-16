@@ -149,6 +149,52 @@ $ afinfo -r test/assets/a000.aac
 
 AAC の前後には、Priming Samples と Remainder Samples という無音区間が含まれています(Appleの仕様です)。Apple製のツールで作成されたAACにはこれらの無音区間が必ず含まれているため、デコーダはこれらを取り除く必要があります。取り除かずにPCMに変換してしまうと click/pop ノイズとして再生されてしまうでしょう。
 
+> #Introduction
+>
+> AAC requires additional data in order to correctly encode and decode audio samples. During the encoding process, an AAC encoder will require some number of audio samples at input before it can generate an AAC access unit (also referred to as an audio packet). During decoding, data dependencies existing between AAC access units require an AAC decoder to see the "prior" AAC access unit in order to correctly decode the current AAC access unit.
+>
+> Encoder delay is the term used to describe the delay incurred at encode to produce properly encoded packets. This is the number of silent sample frames (also called priming frames) added to the front of an AAC encoded bitstream.
+>
+> The term Remainder refers to the number of silent samples (padding) added to the end of an AAC bitstream to round up to the AAC access unit size.
+>> Note: The encoding delay for an AAC encoder is implementation dependent. The decoding delay for an AAC decoder should be fixed and consistent across different implementations.
+
+> # Encoder Delay
+>
+> In the original AAC implementations, the common practice was to propagate the encoding delay in the provided AAC bitstream. With these original implementations, the most common delay used was 2112 audio samples. Therefore, an AAC bitstream would generally be 3 AAC access units larger than what was theoretically required by the original signal.
+>
+>> Note: AAC typically represents 1024 samples in one AAC access unit.
+>
+> As this encoding delay is represented in the AAC bitstream, the first actual audio sample is 2112 samples (the length of the encoding delay) into the decoded output.
+>
+> In other words, the first and second AAC access units decoded would each produce 1024 samples of silence and the third AAC access unit decoded would produce the first 960 samples of the original source data. 960 being 1024 samples minus the remaining 64 samples of the encoding delay.
+>
+>> Note: 1024 + 1024 + 64 = 2112 encoding delay samples.
+>
+> A playback implementation would then need to discard these first 2112 silent samples from the decoded output since they contain none of the original source audio data; these samples are an artifact of the encoding/decoding process.
+>
+> # AAC Encoded Bit Stream
+>
+> 2112 samples was chosen because at that time this was the common encoding delay used by most of the shipping implementations of AAC encoders (commercial and otherwise).
+>
+> In the above diagram, the source audio to be encoded shown as the blue waveform is 5,389 samples long.
+>
+> This data will be represented in 8 AAC access units, where each access unit represents 1024 audio samples. The total duration represented by these 8 AAC access units is 8192 samples (note that this is longer than the duration of the source audio).
+>
+> The result breaks down into the following values:
+>
+> - 2112 priming samples at the start - required to correctly encode the start of the audio.
+> - 5389 samples of actual audio.
+> - 691 remainder samples - required to round up the last samples to the packet size.
+>
+> Therefore, to correctly extract the original 5389 samples of source audio, the first 2112 samples of priming and the last 691 samples of the remainder must be removed.
+>
+> 8192 - 2112 - 691 = 5389 original source samples.
+>
+>> Important: Regardless of the length of source audio, the priming value is currently fixed at 2112 samples and the remainder will always be less than 1024 samples or 1 encoded packet long.
+>
+> via https://developer.apple.com/library/mac/technotes/tn2258/_index.html
+
+
 - Priming samples + samples of actual audio + Remainder samples
     - Priming     = 2112 Samples
     - ActualAudio = variable
@@ -217,7 +263,7 @@ audioContext.decodeAudioData(arrayBuffer, function(audioBuffer) {
 ## Link
 
 - [ADTS](http://wiki.multimedia.cx/index.php?title=ADTS)
-- [Endoder Delay - Apple Technical Note TN2258](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
+- [Encoder Delay - Apple Technical Note TN2258](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
     - [QuickTime file format Spec](https://developer.apple.com/library/mac/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)
     - [Chromium issue 513178 - Short m4a sound files not playing through Web Audio API](https://bugs.chromium.org/p/chromium/issues/detail?id=513178)
 
