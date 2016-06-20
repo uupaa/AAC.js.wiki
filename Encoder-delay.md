@@ -43,7 +43,7 @@ $ afinfo -r sin.wav
 
 ![](https://gyazo.com/3c8fdc21560f574431666907032e4898.png)
 
-afinfo -r sin.m4a の情報を見ると duration は 50秒です。恐らくAACには無音部分(Encoder Delay)が含まれているはずですが、duration 情報からは意識的に除外されています。
+afinfo -r sin.m4a の情報を見ると duration は 50秒です。恐らくAACには無音部分(Encoder Delay)が含まれているはずですが、duration 情報からは意識的に除外されているようです。
 
 
 ```sh
@@ -66,14 +66,18 @@ $ afinfo -r sin.m4a
 Channel layout: Stereo (L R)
 ```
 
+sin.m4a の MP4 box 情報を見ると、 moov/udta/meta/ilst に iTunSMPB が存在します。
+
 ![](https://gyazo.com/eb4c4fb166d1b815d792b19bb3387441.png)
 
 
-sin.m4a は、MP4コンテナに格納された aac です。次のコマンドで、 aac ファイル(ADTS + RawDataBlocks) に変換します。
+sin.m4a は、MP4コンテナに格納された aac です。 次のコマンドで 生の aac ファイル(ADTS + RawDataBlocks) を無変換で取り出す事ができます。
 
 ```sh
 $ ffmpeg -i sin.m4a -vn -acodec copy sin.aac
 ```
+
+取り出した sin.aac を見てみると、 無音部分(Encoder Delay)として 0.062 秒が存在しており、 duration が 50.062秒 になっています。
 
 ```sh
 $ afinfo -r sin.aac
@@ -93,4 +97,3 @@ $ afinfo -r sin.aac
 Channel layout: Stereo (L R)
 ```
 
-この段階で、 Encoder Delay 分の 0.062 秒が加算され duration が 50.062秒 になっています。
