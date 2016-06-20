@@ -1,3 +1,7 @@
+このエントリでは、Encoder delay について解説を試みます。
+
+Encoder delay とは AAC ファイルの前後に必ず存在する、[Priming samples と Remaining samples](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html) の事です。
+
 ## 準備
 
 Audacity のジェネレータ(チャープ)を使い、50秒の徐々に周波数が高くなる波形を生成し、sin.wav として保存します。
@@ -26,7 +30,7 @@ $ afinfo -r sin.wav
 ![](https://gyazo.com/3c8fdc21560f574431666907032e4898.png)
 
 ```sh
-$ sin.m4a
+$ afinfo -r sin.m4a
 
 > Data format:     2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
 > Channel layout: Stereo (L R)
