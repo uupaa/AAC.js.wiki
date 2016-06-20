@@ -4,4 +4,4 @@
     - [ADTSObject](ADTSObject)
     - [ADTSFrameObject](ADTSFrameObject)
 - [Technical terms](TechnicalTerms)
-    - [Encoder Delay](TechnicalTerms#encoderdelay)
+    - [Encoder Delay](encoderdelay)
