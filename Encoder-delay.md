@@ -20,7 +20,7 @@ Decoder は ADTS を作成した Encoder(Muxer) が書き残した情報(恐ら�
 
 Audacity のジェネレータ(チャープ)を使い、50秒の徐々に周波数が高くなる波形を生成し、sin.wav として保存します。
 
-![](https://gyazo.com/056d5c6d378283d9bba14a93e5cea2c0.png);
+![](https://gyazo.com/056d5c6d378283d9bba14a93e5cea2c0.png)
 
 ```sh
 $ afinfo -r sin.wav
@@ -43,6 +43,9 @@ $ afinfo -r sin.wav
 
 ![](https://gyazo.com/3c8fdc21560f574431666907032e4898.png)
 
+afinfo -r sin.m4a の情報を見ると duration は 50秒です。恐らくAACには無音部分(Encoder Delay)が含まれているはずですが、duration 情報からは意識的に除外されています。
+
+
 ```sh
 $ afinfo -r sin.m4a
 
@@ -63,10 +66,31 @@ $ afinfo -r sin.m4a
 Channel layout: Stereo (L R)
 ```
 
+![](https://gyazo.com/eb4c4fb166d1b815d792b19bb3387441.png)
+
+
 sin.m4a は、MP4コンテナに格納された aac です。次のコマンドで、 aac ファイル(ADTS + RawDataBlocks) に変換します。
 
 ```sh
 $ ffmpeg -i sin.m4a -vn -acodec copy sin.aac
 ```
 
-![](https://gyazo.com/eb4c4fb166d1b815d792b19bb3387441.png)
+```sh
+$ afinfo -r sin.aac
+
+> Data format:     2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
+> Channel layout: Stereo (L R)
+> audio bytes: 681995
+> audio packets: 2156
+> estimated duration: 50.062 sec
+> bit rate: 108983 bits per second
+> packet size upper bound: 1536
+> maximum packet size: 454
+> audio data file offset: 0
+> optimized
+> format list:
+> [ 0] format:	  2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
+Channel layout: Stereo (L R)
+```
+
+この段階で、 Encoder Delay 分の 0.062 秒が加算され duration が 50.062秒 になっています。
