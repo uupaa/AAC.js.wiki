@@ -93,11 +93,11 @@ AAC BitStream の frame数(ADTS+RDBs)をカウントし、次の式を使うと 
 
 AAC Decoder は Encoder Delay を必ず取り除く必要があります。  
 
-Encoder Delay を除去せず再生すると、恐らく以下のような現象が発生するでしょう。
+Encoder Delay を除去せず再生すると、様々な謎現象に遭遇してしまいます。
 
-- 1分の音声なら長くなる(0.6秒ほどずれる)
-- 再生部分が短くなる(デコーダによって余分にカットされてしまう)
-- ts ファイルの継ぎ目で、どうしても除去できない click/pop ノイズが発生する
+- 音声が長くなる(60秒のはずが60.6秒になる)
+- 音声の出だしが切られる。最後まで再生されない(デコーダによって前後がカットされてしまう)
+- ts ファイルの継ぎ目部分で click/pop ノイズが発生する
 
 ## Encoder Delay 情報はどこにあるのか
 
@@ -220,5 +220,32 @@ $ afinfo -r sin.aac
 > [ 0] format:	  2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
 Channel layout: Stereo (L R)
 ```
+
+先頭部分を拡大した波形を見てみると、上の波形(sin.wav)に対して、下の波形(sin.aac)の出だしが 約0.048秒ずれており、AAC化により Priming Samples が埋め込まれている事が確認できます。
+
+![](https://gyazo.com/74b91c26ca74b08c431bd2c9ac651e22.png)
+
+末尾部分を拡大した波形でも、Remainder Samples が埋め込まれ、トータルで 50.062秒 になっている事を確認できます。
+
+![](https://gyazo.com/8a8320100f29a8102f64930be1c5b4ac.png)
+
+
+先頭の約0.48秒の無音部分は以下の式で検証できます。
+
+```
+const SamplingRate = 44100;
+const SamplingFrames = 1024;
+const ApplePrimingSamples = 2112;
+const PrimingSamples = (1 / SamplingRate) * SamplingFrames * (ApplePrimingSamples / SamplingFrames);
+
+console.log(PrimingSamples) // -> 0.04789115646258504
+```
+
+これらの事から、
+
+- WAV を AAC に変換すると Encoder Delay が入る
+- M4A の状態では Encoder Delay は存在しない物として扱われている(補正されている)
+
+という事が分かります。
 
 
