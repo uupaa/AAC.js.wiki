@@ -1,6 +1,83 @@
-このエントリでは、Encoder delay について解説を試みます。
+# Encoder Delay
 
-Encoder delay とは AAC ファイルの前後に必ず存在する、無音部分([Encoder Delay](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)) の事です。
+このエントリでは、Encoder Delay について解説を試みます。
+
+AAC の前後には、無音部分([Encoder Delay](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html))が必ず含まれています(Apple由来の仕様です)。
+
+
+> #Introduction
+>
+> AAC requires additional data in order to correctly encode and decode audio samples. During the encoding process, an AAC encoder will require some number of audio samples at input before it can generate an AAC access unit (also referred to as an audio packet). During decoding, data dependencies existing between AAC access units require an AAC decoder to see the "prior" AAC access unit in order to correctly decode the current AAC access unit.
+>
+> Encoder delay is the term used to describe the delay incurred at encode to produce properly encoded packets. This is the number of silent sample frames (also called priming frames) added to the front of an AAC encoded bitstream.
+>
+> The term Remainder refers to the number of silent samples (padding) added to the end of an AAC bitstream to round up to the AAC access unit size.
+>> Note: The encoding delay for an AAC encoder is implementation dependent. The decoding delay for an AAC decoder should be fixed and consistent across different implementations.
+
+> # Encoder Delay
+>
+> In the original AAC implementations, the common practice was to propagate the encoding delay in the provided AAC bitstream. With these original implementations, the most common delay used was 2112 audio samples. Therefore, an AAC bitstream would generally be 3 AAC access units larger than what was theoretically required by the original signal.
+>
+>> Note: AAC typically represents 1024 samples in one AAC access unit.
+>
+> As this encoding delay is represented in the AAC bitstream, the first actual audio sample is 2112 samples (the length of the encoding delay) into the decoded output.
+>
+> In other words, the first and second AAC access units decoded would each produce 1024 samples of silence and the third AAC access unit decoded would produce the first 960 samples of the original source data. 960 being 1024 samples minus the remaining 64 samples of the encoding delay.
+>
+>> Note: 1024 + 1024 + 64 = 2112 encoding delay samples.
+>
+> A playback implementation would then need to discard these first 2112 silent samples from the decoded output since they contain none of the original source audio data; these samples are an artifact of the encoding/decoding process.
+>
+> # AAC Encoded Bit Stream
+>
+> 2112 samples was chosen because at that time this was the common encoding delay used by most of the shipping implementations of AAC encoders (commercial and otherwise).
+>
+> In the above diagram, the source audio to be encoded shown as the blue waveform is 5,389 samples long.
+>
+> This data will be represented in 8 AAC access units, where each access unit represents 1024 audio samples. The total duration represented by these 8 AAC access units is 8192 samples (note that this is longer than the duration of the source audio).
+>
+> The result breaks down into the following values:
+>
+> - 2112 priming samples at the start - required to correctly encode the start of the audio.
+> - 5389 samples of actual audio.
+> - 691 remainder samples - required to round up the last samples to the packet size.
+>
+> Therefore, to correctly extract the original 5389 samples of source audio, the first 2112 samples of priming and the last 691 samples of the remainder must be removed.
+>
+> 8192 - 2112 - 691 = 5389 original source samples.
+>
+>> Important: Regardless of the length of source audio, the priming value is currently fixed at 2112 samples and the remainder will always be less than 1024 samples or 1 encoded packet long.
+>
+> via https://developer.apple.com/library/mac/technotes/tn2258/_index.html
+
+- Priming samples + samples of actual audio + Remainder samples
+    - Priming     = 2112 Samples
+    - ActualAudio = variable
+    - Remainder   = Math.max(1024, 1024 - ((2112 + actual) % 1024))
+
+- Example: 2112(priming) + 5389(actual) + 691(remainder) = 8192 = 1024 Samples x 8
+
+```
+        +---+
+        |   | = AAC Frame = AccssUnit = ADTSHeader + RawDataBlocks(1024 Samples)
+        +---+
+
+        ======== AAC Encoded Bit Stream ========
+        +---++---++---++---++---++---++---++---+
+        |   ||   ||   ||   ||   ||   ||   ||   | -> Access Unit (1024 Samples) x 8
+        +---++---++---++---++---++---++---++---+
+
+        |----------|------------------------|--|
+          Priming    Source Audio(PCM Data)   Remainder
+```
+
+![](https://gyazo.com/73362f21b85b88166ea34ed5476ff8d9.png)
+
+
+本来のオーディオの前に埋め込まれる無音部分が Priming Samples で、後ろに埋め込まれる無音部分を Remainder Samples と呼びます。
+
+
+## Encoder Delay と Duration
 
 AAC BitStream の frame数(ADTS+RDBs)をカウントし、次の式を使うと AAC全体の長さ(duration)を求める事ができます。
 
@@ -11,10 +88,53 @@ AAC BitStream の frame数(ADTS+RDBs)をカウントし、次の式を使うと 
 
 上の式から得られるのは 無音部分(Encoder Delay)が含まれた状態の値なのですが、肝心の Encoder Delay に関する情報は AAC BitStream からは一切取得できません(有るのか無いのかも含めて)。
 
-Decoder は ADTS を作成した Encoder(Muxer) が書き残した情報(恐らくはメタ情報)を探し出し、その情報を元に無音部分をカットする工程が必要となります。
+
+## Encoder Delay を処理しないとどうなるか
+
+AAC Decoder は Encoder Delay を必ず取り除く必要があります。  
+
+Encoder Delay を除去せず再生すると、恐らく以下のような現象が発生するでしょう。
+
+- 1分の音声なら長くなる(0.6秒ほどずれる)
+- 再生部分が短くなる(デコーダによって余分にカットされてしまう)
+- ts ファイルの継ぎ目で、どうしても除去できない click/pop ノイズが発生する
+
+## Encoder Delay 情報はどこにあるのか
+
+AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ情報)を探し出し、その情報を元に Encoder Delayをカットする工程が必要となります。
 
 - TODO: MP4 の moov/udta/meta/ilst box の iTunSMPB から得られるとの情報があります
 - TODO: ts の場合はどこから?
+
+## Magic Number
+
+Apple 製ツールの Priming Samples は 2112 です。
+
+実は、このマジックナンバーは AAC Encoder 毎に異なります。
+
+| 環境             | Priming Samples |
+|------------------|-----------------|
+| iTunes/QuickTime | 2112            |
+| Nero AAC-LC      | 2624            |
+| Nero HE-AAC      | 2336            |
+| Nero HE-AAC v2   | 2808            |
+| faac             | 1024            |
+| ffaac            | 1024            |
+| libavcodec       | 1024            |
+| libvo-aacenc     | 1600            |
+
+
+> 対応するAAC Decoderはそれぞれのpriming framesを仮定し、デコード時に除外するため、注意が必要です。
+> 例えばfaacでエンコードされたAACをiTunesでデコードすると 1024 - 2112 = 1088samples分のエンコード前のデータ成分が先頭から欠落します。
+> priming framesはmp4のmeta領域にiTunSMPBが存在するならば、2番目の32bit fieldにその値が示されています。
+>
+> via http://looooooooop.blog35.fc2.com/blog-entry-1106.html
+
+
+
+# Encoder Delay の確認
+
+以下の手順で Encoder Delay の存在を確認します。
 
 ## 準備
 
@@ -38,8 +158,10 @@ $ afinfo -r sin.wav
 > source bit depth: I16
 ```
 
+## WAV → M4A に変換しても見かけ上は Encoder Delay が含まれていないように振る舞う
+
 [sin.wav を Mac の Finder 上で m4a に変換します。](https://www.tekrevue.com/tip/convert-encode-audio-files-mac-os-x-finder/)
-コンテキストメニューから `サービス` - `選択したオーディオファイルをエンコード` を選択し表示されるポップアップで `高品質(128 kbsp 44.1KHz AAC)` を選択し `続ける` をクリックすると sin.m4a が生成されます。 
+コンテキストメニューから `サービス` - `選択したオーディオファイルをエンコード` を選択し表示されるポップアップで `高品質(128 kbsp 44.1KHz AAC)` を選択し `続ける` をクリックすると sin.m4a が生成されます。
 
 ![](https://gyazo.com/3c8fdc21560f574431666907032e4898.png)
 
@@ -71,6 +193,8 @@ sin.m4a の MP4 box 情報を見ると、 moov/udta/meta/ilst に iTunSMPB が�
 ![](https://gyazo.com/eb4c4fb166d1b815d792b19bb3387441.png)
 
 
+## 生AAC の Duration だけを見ると Encoder Delay が含まれた状態になってしまう
+
 sin.m4a は、MP4コンテナに格納された aac です。 次のコマンドで 生の aac ファイル(ADTS + RawDataBlocks) を無変換で取り出す事ができます。
 
 ```sh
@@ -96,4 +220,5 @@ $ afinfo -r sin.aac
 > [ 0] format:	  2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
 Channel layout: Stereo (L R)
 ```
+
 
