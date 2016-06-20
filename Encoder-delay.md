@@ -1,6 +1,6 @@
 このエントリでは、Encoder delay について解説を試みます。
 
-Encoder delay とは AAC ファイルの前後に必ず存在する、無音部分[Encoder delay](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html) の事です。
+Encoder delay とは AAC ファイルの前後に必ず存在する、無音部分([Encoder Delay](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)) の事です。
 
 AAC BitStream の frame数(ADTS+RDBs)をカウントし、次の式を使うと AAC全体の長さ(duration)を求める事ができます。
 
@@ -9,7 +9,9 @@ AAC BitStream の frame数(ADTS+RDBs)をカウントし、次の式を使うと 
 例: (1 / 44100) * 1024 * 100 = 2.321995464704秒(100フレーム)
 ```
 
-上の式から得られるのは 無音部分(Encoder delay)が含まれた状態の値で、肝心の Encoder delay の情報は AAC BitStream からは一切取得できません。Decoder は、ADTS を作成した Encoder(Muxer) が書き残した情報(恐らくはメタ情報)を探し、無音部分をカットする必要があります。
+上の式から得られるのは 無音部分(Encoder Delay)が含まれた状態の値なのですが、肝心の Encoder Delay に関する情報は AAC BitStream からは一切取得できません(有るのか無いのかも含めて)。
+
+Decoder は ADTS を作成した Encoder(Muxer) が書き残した情報(恐らくはメタ情報)を探し出し、その情報を元に無音部分をカットする工程が必要となります。
 
 - TODO: MP4 の moov/udta/meta/ilst box の iTunSMPB から得られるとの情報があります
 - TODO: ts の場合はどこから?
