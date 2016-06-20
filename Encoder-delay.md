@@ -1,6 +1,18 @@
 このエントリでは、Encoder delay について解説を試みます。
 
-Encoder delay とは AAC ファイルの前後に必ず存在する、[Priming samples と Remaining samples](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html) の事です。
+Encoder delay とは AAC ファイルの前後に必ず存在する、無音部分[Encoder delay](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html) の事です。
+
+AAC BitStream の frame数(ADTS+RDBs)をカウントし、次の式を使うと AAC全体の長さ(duration)を求める事ができます。
+
+```
+式: (1 / SamplingRate) * 1024 * frames
+例: (1 / 44100) * 1024 * 100 = 2.321995464704秒(100フレーム)
+```
+
+上の式から得られるのは 無音部分(Encoder delay)が含まれた状態の値で、肝心の Encoder delay の情報は AAC BitStream からは一切取得できません。Decoder は、ADTS を作成した Encoder(Muxer) が書き残した情報(恐らくはメタ情報)を探し、無音部分をカットする必要があります。
+
+- TODO: MP4 の moov/udta/meta/ilst box の iTunSMPB から得られるとの情報があります
+- TODO: ts の場合はどこから?
 
 ## 準備
 
@@ -47,12 +59,9 @@ $ afinfo -r sin.m4a
 > format list:
 > [ 0] format:	  2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
 Channel layout: Stereo (L R)
-
 ```
 
-
-
-sin.m4a は、MP4コンテナに格納された aac です。次のコマンドで、 aac ファイル(ADTS + RawDataBlock) に変換します。
+sin.m4a は、MP4コンテナに格納された aac です。次のコマンドで、 aac ファイル(ADTS + RawDataBlocks) に変換します。
 
 ```sh
 $ ffmpeg -i sin.m4a -vn -acodec copy sin.aac
