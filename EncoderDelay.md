@@ -2,8 +2,7 @@
 
 このエントリでは、Encoder Delay について解説を試みます。
 
-AAC の前後には、無音部分([Encoder Delay](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html))が必ず含まれています(Apple由来の仕様です)。
-
+AAC の前後には、無音部分([Encoder Delay](https://developer.apple.com/library/prerelease/content/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html))が必ず含まれており、duration はその分だけ長くなります。
 
 > #Introduction
 >
