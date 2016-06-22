@@ -41,7 +41,7 @@ Audacity のジェネレータを使い、2ch, 5秒のDTMFトーン(5s.wav, 8820
 
 ADTS Frames から duration を得る式に当てはめてみると `(1 / 44100) * 1024 * frameLength = 5.06195011305472` となり、
 5.062秒 が信頼できる duration という事が分かります。  
-(+0.062秒分は [Encoder Delay](#encoderdelay) です)
+(+0.062秒は [Encoder Delay](encoderdelay) です)
 
 > `-r` オプション抜きで実行した場合は信頼できない値( `5.334377 sec` ) になります。
 
