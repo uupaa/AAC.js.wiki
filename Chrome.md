@@ -170,7 +170,8 @@ xhr.send();
 </script>
 ```
 
-## in Unity
+## 類似不具合
+### in Unity
 
 decodeAudioData 関係の不具合として Unity WebGL 書き出しを行った 10ms の音声を Chrome が適切に再生できない不具合があります。
 
