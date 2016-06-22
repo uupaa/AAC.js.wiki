@@ -5,3 +5,4 @@
     - [ADTSFrameObject](ADTSFrameObject)
 - [Technical terms](TechnicalTerms)
     - [Encoder Delay](encoderdelay)
+    - [Chrome WebAudio Bugfix](chromewebaudiobugfix)
