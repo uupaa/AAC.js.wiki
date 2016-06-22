@@ -247,4 +247,8 @@ console.log(PrimingSamples) // -> 0.04789115646258504
 
 という事が分かります。
 
+## Link
+
+- [Encoder Delay - Apple Technical Note TN2258](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
+    - [QuickTime file format Spec](https://developer.apple.com/library/mac/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)
 
