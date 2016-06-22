@@ -1,80 +1,70 @@
 
-# Chrome における AAC の再生不具合
+# Chrome の WebAudio API が抱える不具合
 
-現在のChrome においては以下の特性があり、AudioContext#decodeAudioData で AAC をデコードして得られるPCMデータ(AudioBuffer.duration)が本来の値よりも短くなるという不具合があります
+Chrome の AudioContext#decodeAudioData は ffmpeg を使役して aac/mp3/ogg をデコードしていますが、
+デコードの結果得られるPCMデータのduration(AudioBuffer.duration)が[本来の値よりも短くなる等の不具合](https://bugs.chromium.org/p/chromium/issues/list?can=1&q=decodeAudioData+ffmpeg&colspec=ID+Pri+M+Stars+ReleaseBlock+Component+Status+Owner+Summary+OS+Modified&x=m&y=releaseblock&cells=ids)が多数報告されている状態です。
 
-- ffprobe(ffmpeg) から得られる AAC duration は estimated duration です。正確な値ではありません
-- Chrome の WebAudio API は AAC のデコーダとして ffmpeg を使役しています
-
+また、ffmpeg が返す duration は estimated duration であり、本来は信頼性の低い情報なのですが、Chrome はこの情報を使って音声を鳴らしてしまうため、音声が途中で切れてしまうという不具合も発生しています。
 
 ## estimated duration
 
-Audacity のジェネレータを使い、ステレオチャネルの5秒のDTMFトーンを作成します。
+Audacity のジェネレータを使い、2ch, 5秒のDTMFトーン(5s.wav, 882044 byte)を作成します。
 
 ![](https://gyazo.com/da0a8558c8e6866b2ef98b850a94b46c.png)
 
-次に、`afconvert -f adts 5s.wav` で AAC-LC (5s.aac) に変換します。
+`afconvert -f adts 5s.wav` で AAC-LC (5s.aac, 24286 byte) に変換します。
 
-ファイルサイズは以下のようになります。
-
-```sh
--rw-r--r--   24286   5s.aac
--rw-r--r--  882044   5s.wav
-```
 
 ### in afinfo
 
 次に 5s.aac の duration を `afinfo -r 5s.aac` で確認してみます。  
 (`-r` は `get the estimated duration after obtaining the real packet count` 時間をかけて長さを正確に計測するオプションです)
 
+
 ```
-Data format:     2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
-Channel layout: Stereo (L R)
-audio bytes: 24286
-audio packets: 218
-estimated duration: 5.062 sec
-bit rate: 38382 bits per second
-packet size upper bound: 1536
-maximum packet size: 389
-audio data file offset: 0
-optimized
-format list:
-[ 0] format:	  2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
-Channel layout: Stereo (L R)
+> Data format:     2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
+> Channel layout: Stereo (L R)
+> audio bytes: 24286
+> audio packets: 218
+> estimated duration: 5.062 sec
+> bit rate: 38382 bits per second
+> packet size upper bound: 1536
+> maximum packet size: 389
+> audio data file offset: 0
+> optimized
+> format list:
+> [ 0] format:	  2 ch,  44100 Hz, 'aac ' (0x00000000) 0 bits/channel, 0 bytes/packet, 1024 frames/packet, 0 bytes/frame
+> Channel layout: Stereo (L R)
 ```
 
-ADTS Frames から duration を得る次の式に当てはめてみると 5.062秒 は正確な duration という事が分かります。  
-(AAC の duration が5秒ではなく 5.062秒になる理由は [Encoder Delay](#encoderdelay) を参照してください)
+ADTS Frames から duration を得る式に当てはめてみると `(1 / 44100) * 1024 * frameLength = 5.06195011305472` となり、
+5.062秒 が信頼できる duration という事が分かります。  
+(+0.062秒分は [Encoder Delay](#encoderdelay) です)
 
-`(1 / 44100) * 1024 * frameLength = 5.06195011305472`
+> `-r` オプション抜きで実行した場合は信頼できない値( `5.334377 sec` ) になります。
 
-> ちなみに `-r` オプション抜きで実行した場合に得られる duration は不正確な値( `5.334377 sec` ) になります。
 
 ### in ffprobe
 
-`ffprobe 5s.aac` で得られる duration は 3.20秒になります。これはとても不正確な値です。
+`ffprobe 5s.aac` で得られる duration は 3.20秒になります。これはかなり不正確で信頼できない値です。
 
 ```
-[aac @ 0x7ff3aa000400] Estimating duration from bitrate, this may be inaccurate
-Input #0, aac, from '5s.aac':
-  Duration: 00:00:03.20, bitrate: 60 kb/s
-    Stream #0:0: Audio: aac (LC), 44100 Hz, stereo, fltp, 60 kb/s
+> ffprobe version 3.0.1
+> [aac @ 0x7ff3aa000400] Estimating duration from bitrate, this may be inaccurate
+> Input #0, aac, from '5s.aac':
+>   Duration: 00:00:03.20, bitrate: 60 kb/s
+>     Stream #0:0: Audio: aac (LC), 44100 Hz, stereo, fltp, 60 kb/s
 ```
-
-
-
-
-
-
 
 ### in Chrome
 
-Chrome の `AudioContext#decodeAudioData` で得られる値も ffmpeg と同様にとても不正確な値(3.20秒)になります。
+Chrome の `AudioContext#decodeAudioData` で得られる duration も ffmpeg と同様に不正確で信頼できない値(3.20秒)です。
 
-以下のスクリプトは、5s.aac を読み込みループ再生を行うコードです。
+以下のスクリプトは、5s.aac を読み込みループ再生を行うコードですが、Chrome では正しく動作しません。
 
-- Chrome で実行すると 3.20秒付近でループしてしまい、そのタイミングでノイズ(click noise / pop noise)が発生します(急にGainを下げているためノイズになります)
-- Safari で実行すると、問題なくループ再生されます
+- Safari で実行すると、問題なくループ再生します
+- Chrome で実行すると 3.20秒付近でループしてしまい、そのタイミングでノイズ(click noise / pop noise)が発生します
+    - 音を鳴らしている途中で急にGainが変化するためノイズになります
 
 ```js
 <script>
@@ -106,13 +96,22 @@ xhr.send();
 ```
 
 
-#### Chrome AAC duration 対策
+### Chrome で AAC を再生するには
 
-ここまでの調査で、Chrome は AAC のデコードに大きな問題を抱えている事が分かりました。
+Chrome の decodeAudioData に重大な欠陥があり、正しくデコードできていない事が分かりました。
 
-特に PCM duration (audioBuffer.duration) が不正確な値になるため、最後まで音が鳴らない問題については、
-デコード前のAACに対して無音部分を追加したBlobを作成し、それを改めてデコードすることで、一定の効果を得ることできます。  
-この問題については AAC.js の ADTS.toBlob を使うことで対策が可能です。
+この問題に対応するには AAC.js の ADTS.parse と ADTS.toBlob を使い、以下のようにコードを修正する必要があります。
+
+追加したロジックは以下の通りです
+
+1. ADTS.parse で AAC BitStream をパースし、ADTS の情報を取得します
+2. ADTS.toBlob で無音部分を追加した Blob を作成します
+    - AAC.ESTIMATED_DURATION が true の場合に無音部分が追加されます
+3. 無音部分を追加したBlobからArrayBuffer を取り出します
+4. 無音部分を追加したArrayBuffer を decodeAudioData で PCM に変換します
+    - duration がある程度長くなっています
+5. sourceNode.start の第三引数 duration を指定することで再生時間を改めて指定します
+    - この処理は省略可能です。気になる人は付けてください
 
 ```js
 <script src="../../lib/WebModule.js"></script>
@@ -125,6 +124,7 @@ xhr.onload = function() {
     var AudioContext = window.AudioContext || window.webkitAudioContext;
     var audioContext = new AudioContext();
 
+    // [1][2] ADTS.parse, ADTS.toBlob で無音部分を追加したBlobを作成します
     var aac  = new Uint8Array(xhr.response);
     var adts = WebModule.ADTS.parse(aac);
     var blob = WebModule.ADTS.toBlob(aac, adts);
@@ -135,9 +135,11 @@ xhr.onload = function() {
 
     var reader = new FileReader();
 
+    // [3] Blob を ArrayBuffer に変換します
     reader.onload = function() {
         var arrayBuffer = reader.result;
 
+        // [4] PCM にデコードします
         audioContext.decodeAudioData(arrayBuffer, function(audioBuffer) {
             alert("audioBuffer duration: " + audioBuffer.duration);
             // Mac Chrome 51: 7.238639455782313
@@ -149,6 +151,7 @@ xhr.onload = function() {
 
             sourceNode.buffer = audioBuffer; // set PCM Data
             sourceNode.connect(audioContext.destination);
+            // [5] 再生します
             sourceNode.start(0, 0, adts.duration); // playback
             sourceNode.onended = function() {
               alert("elapsed time: " + (audioContext.currentTime - currentTime));
@@ -167,10 +170,14 @@ xhr.send();
 
 ## in Unity
 
-また、類似した不具合として [Unity WebGL 書き出しを行った 10ms の音声を Chrome が適切に再生できない不具合](https://bugs.chromium.org/p/chromium/issues/detail?id=513178#c14)があるとの事で、
-[Chrome 52 で duration の最低値を保障する(伸長する)修正が行われています](https://chromium.googlesource.com/chromium/src.git/+/2243d6d6855a7efb494a6383c3d2482bd05c985c%5E%21/#F2)。
+decodeAudioData 関係の不具合として Unity WebGL 書き出しを行った 10ms の音声を Chrome が適切に再生できない不具合があります。
 
-この修正が入った Chrome では、 Priming Samples (2112) + Remainder Samples (519) で固定で 2631 Sample 分の duration (2631 * 0.00002267573696 = 0.05965986394176秒) が伸長された形になります。
+- [Chromium issue 513178 - Short m4a sound files not playing through Web Audio API](https://bugs.chromium.org/p/chromium/issues/detail?id=513178)
+
+結局 [duration の最低値を保障する(伸長する)修正が行われています](https://chromium.googlesource.com/chromium/src.git/+/2243d6d6855a7efb494a6383c3d2482bd05c985c%5E%21/#F2)が、
+この修正は場当たり的なもので、この修正により duration の値が更に信頼できないものになってしまっています。
+
+この修正が入った Chrome 52 からは `Priming Samples (2112) + Remainder Samples (519) = 2631 Sample` 分の `2631 * 0.00002267573696 = 0.05965986394176秒` が追加されます。
 
 ```js
 var arrayBuffer = new Uint8Array(...).buffer;
@@ -190,6 +197,6 @@ audioContext.decodeAudioData(arrayBuffer, function(audioBuffer) {
 });
 ```
 
-- [Chromium issue 513178 - Short m4a sound files not playing through Web Audio API](https://bugs.chromium.org/p/chromium/issues/detail?id=513178)
+
 
 
