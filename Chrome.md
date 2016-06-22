@@ -12,17 +12,15 @@ Chrome の AudioContext#decodeAudioData は ffmpeg を使役して aac/mp3/ogg �
 
 ## estimated duration
 
-Audacity のジェネレータを使い、2ch, 5秒のDTMFトーン(5s.wav, 882044 byte)を作成します。
-
-![](https://gyazo.com/da0a8558c8e6866b2ef98b850a94b46c.png)
-
+Audacity のジェネレータを使い、2ch, 5秒のDTMFトーン(5s.wav, 882044 byte)を作成し、
 `afconvert -f adts 5s.wav` で AAC-LC (5s.aac, 24286 byte) に変換します。
 
+![](https://gyazo.com/da0a8558c8e6866b2ef98b850a94b46c.png)
 
 ### in afinfo
 
 次に 5s.aac の duration を `afinfo -r 5s.aac` で確認してみます。  
-(`-r` は `get the estimated duration after obtaining the real packet count` 時間をかけて長さを正確に計測するオプションです)
+(`-r` は `get the estimated duration after obtaining the real packet count` です。時間をかけて長さを正確に計測するオプションです)
 
 
 ```
@@ -30,7 +28,7 @@ Audacity のジェネレータを使い、2ch, 5秒のDTMFトーン(5s.wav, 8820
 > Channel layout: Stereo (L R)
 > audio bytes: 24286
 > audio packets: 218
-> estimated duration: 5.062 sec
+> estimated duration: 5.062 sec   ← this
 > bit rate: 38382 bits per second
 > packet size upper bound: 1536
 > maximum packet size: 389
@@ -56,7 +54,7 @@ ADTS Frames から duration を得る式に当てはめてみると `(1 / 44100)
 > ffprobe version 3.0.1
 > [aac @ 0x7ff3aa000400] Estimating duration from bitrate, this may be inaccurate
 > Input #0, aac, from '5s.aac':
->   Duration: 00:00:03.20, bitrate: 60 kb/s
+>   Duration: 00:00:03.20, bitrate: 60 kb/s  ← this
 >     Stream #0:0: Audio: aac (LC), 44100 Hz, stereo, fltp, 60 kb/s
 ```
 
