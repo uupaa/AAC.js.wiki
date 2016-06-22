@@ -60,7 +60,7 @@ ADTS Frames から duration を得る式に当てはめてみると `(1 / 44100)
 
 ### in Chrome
 
-Chrome の `AudioContext#decodeAudioData` で得られる duration も ffmpeg と同様に不正確で信頼できない値(3.20秒)です。
+Chrome の `AudioContext#decodeAudioData` で得られる duration も ffprobe(ffmpeg) と同様に、不正確で信頼できない値(3.20秒)です。
 
 以下のスクリプトは、5s.aac を読み込みループ再生を行うコードですが、Chrome では正しく動作しません。
 
