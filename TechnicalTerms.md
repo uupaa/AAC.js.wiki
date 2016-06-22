@@ -1,26 +1,28 @@
 
-## ADTS+AAC structure
+## AAC BitStream structure
 
-ADTS+AAC の基本的な構造は以下のようになっています。
+AAC BitStream( ADTS + RawDataBlocks ) の基本的な構造は以下のようになっています。
 
 ```
-AAC Bitstream format:
+AAC BitStream format:
     +------------++----------------+
     | ADTS Frame || ADTS Frame ... |
     +------------++----------------+
 
 ADTS Frame:
-    +------------------+----------+-----------------+
-    | ADTS Header (56) | CRC (16) | Raw Data Blocks |
-    +------------------+----------+-----------------+
+    +-----------------------+--------------------------+
+    | ADTS Header (56 bits) | Raw Data Blocks (n bits) | or
+    +-----------------------+--------------------------+
+    +-----------------------+---------------+--------------------------+
+    | ADTS Header (56 bits) | CRC (16 bits) | Raw Data Blocks (n bits) |
+    +-----------------------+---------------+--------------------------+
 
 ADTS Header:
-(56 bits)
     +---------------+--------+-----------+--------------------+-------------+
-    | SyncWord (12) | ID (1) | Layer (2) | CRC Prorection (1) | Profile (2) |
+    | SyncWord (12) | ID (1) | Layer (2) | CRC Prorection (1) | Profile (2) | +
     +---------------+--------+-----------+--------------------+-------------+
     +------------------+-------------+--------------+-----------------+----------+
-    | SamplingRate (4) | Private (1) | Channels (3) | Originality (1) | Home (1) |
+    | SamplingRate (4) | Private (1) | Channels (3) | Originality (1) | Home (1) | +
     +------------------+-------------+--------------+-----------------+----------+
     +-----------------+------------------+------------------+---------------------+
     | Copyrighted (1) | Copyright ID (1) | FrameLength (13) | BufferFullness (11) |
@@ -47,14 +49,15 @@ Raw Data Blocks (RDBs):
 <-------------------------------------------------------------------------------> = 1 AAC Packet
 ```
 
-- AAC Bitstream format
-    - AAC Bitstream format は ADTS Frame の集合体です。
+- AAC BitStream
+    - AAC BitStream は ADTS Frame の集合です
 - ADTS Frame
-    - ADTS Frame は ADTS Header + CRC + Raw Data Blocks を1つの単位として構成されています
+    - ADTS Frame は ADTS Header + CRC + Raw Data Blocks (RDBs) を1つの単位として構成されています
+    - CRC は省略可能です
 - ADTS Header
     - AAC Header は ADTSのフレーム毎に存在するメタ情報です
-    - 先頭のデータは必ず SyncWord(0xFFF) から始まります。それ以外のデータが現れた場合はエラーとなります(スキップ対象です)
-    - ADTSHeader + CRC + RDBs の全ての長さ(byte数)が ADTSHeader の frame length に格納されています
+    - 先頭は必ず SyncWord(0xFFF) から始まります。それ以外のデータが現れた場合はエラーとなります(デコーダによってはスキップします)
+    - ADTSHeader + CRC + RDBs の全ての長さ(byte数)が ADTSHeader の Frame length に格納されています
 - CRC
     - CRC-16
     - 長さは 2 byte または 0 byte です
@@ -64,35 +67,40 @@ Raw Data Blocks (RDBs):
     - 1つの RDBs には 1024 個の Sample が格納されています(HE-AACでは2048個になります)
     - RDBs の長さは `FrameLength - ADTSHeader.length - CRC.length` から計算できます
 - AAC duration
-    - AAC の duration は `(1 / (SamplingRate)) * 1024 * FrameLength` から計算できます
+    - AAC-LC の duration は `(1 / (SamplingRate)) * 1024 * FrameLength` から計算できます
     - duration の簡易計算
         - `AACPacketLength / SamplingRate(先頭のADTS Headerから取得した値)` で duration を推定することも可能です。この式から得られた duration は不正確で、実際の再生には利用できません
         - `ffprobe file.aac` で得られる値は推定値です
         - Chrome の WebAudio API `AudioContext.decodeAudioData` も ffprobe と同じ推定値を返します
+- BufferFullness
+    - バッファ残量です。恐らくはデコーダ用の情報だと思うのですが詳細不明です TODO:
+    - 0x7FF は VBR を意味しています
+- RDBsInFrame
+    - 1つの Frame には複数の RBSs を配置可能で、その場合に RDBs の数 -1 の値をここに設定します
+        - 0 なら、このADTS Frame には 1つの RDBs が存在するという意味になります
+    - 互換性を最大化するために、0に設定することが推奨されています
+        - 規格的には Frame に複数の RBSs を配置可能ですが、0以外の値にすると初期に製造されたデバイスでデコードできなくなる可能性があるためです
 
 ## ADTS Header field
 
 ```
-// |--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
-// | byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 | bits | field name      | note
-// |--------|--------|--------|--------|--------|--------|--------|------|-----------------|-------------------------------------
-// |11111111|1111    |        |        |        |        |        |  12  | Sync word       | `111111111111` (0xFFF)
-// |        |    A   |        |        |        |        |        |   1  | ID              | MPEG version ID. `0` = MPEG-4, `1` = MPEG-2
-// |        |     00 |        |        |        |        |        |   2  | Layer           | `00`
-// |        |       B|        |        |        |        |        |   1  | CRC protection  | `0` = YES, `1` = NO
-// |        |        |CC      |        |        |        |        |   2  | Profile         | `00` = Main, `01` = LC, `10` = SSR, `11` = reserved.
-// |        |        |  DDDD  |        |        |        |        |   4  | Sampling rate   | `0100` = 44100, `0111` = 22050, ... SAMPLING_RATE. (Sampling frequency)
-// |        |        |      ~ |        |        |        |        |   1  | Private         | `0` = NO, `1` = YES
-// |        |        |       F|FF      |        |        |        |   3  | Channels        | `000` = CENTER, `001` = FRONT-CENTER, `010` = LEFT/RIGHT
-// |        |        |        |  ~     |        |        |        |   1  | Originality     | `0` = YES, `1` = NO
-// |        |        |        |   ~    |        |        |        |   1  | Home            |
-// |        |        |        |    ~   |        |        |        |   1  | Copyrighted     |
-// |        |        |        |     ~  |        |        |        |   1  | Copyright ID    |
-// |        |        |        |      HH|HHHHHHHH|HHH     |        |  13  | Frame length    | フレームの長さ(ADTS Headerを含む)
-// |        |        |        |        |        |   IIIII|IIIIII  |  11  | Buffer fullness | ADTSバッファ残量(??), 0x7FF なら VBR を示唆している
-// |        |        |        |        |        |        |      JJ|   2  | RDBs in frame   | フレームに含まれるRDBsの数 - 1の値。最大の互換性を得るには常に0にすべき
-// |--------|--------|--------|--------|--------|--------|--------|------|-----------------|--------------------------------------
-
+| byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 | bits | field name     | note                           |
+|--------|--------|--------|--------|--------|--------|--------|------|----------------|--------------------------------|
+|11111111|1111    |        |        |        |        |        |  12  | SyncWord       | Every 0xFFF                    |
+|        |    A   |        |        |        |        |        |   1  | MPEGVersionID  | 0 = MPEG-4, 1 = MPEG-2         |
+|        |     00 |        |        |        |        |        |   2  | Layer          | Every Zero                     |
+|        |       B|        |        |        |        |        |   1  | CRCProtection  | 0 = YES, 1 = NO                |
+|        |        |CC      |        |        |        |        |   2  | Profile        | 1 = AAC-LC                     |
+|        |        |  DDDD  |        |        |        |        |   4  | SamplingRate   | `0100` = 44100, `0111` = 22050 |
+|        |        |      ~ |        |        |        |        |   1  | Private        |                                |
+|        |        |       F|FF      |        |        |        |   3  | Channels       | 1 = CENTER, 2 = LEFT/RIGHT     |
+|        |        |        |  ~     |        |        |        |   1  | Originality    |                                |
+|        |        |        |   ~    |        |        |        |   1  | Home           |                                |
+|        |        |        |    ~   |        |        |        |   1  | Copyrighted    |                                |
+|        |        |        |     ~  |        |        |        |   1  | CopyrightID    |                                |
+|        |        |        |      HH|HHHHHHHH|HHH     |        |  13  | FrameLength    | ADTS Header + CRC + RDBs       |
+|        |        |        |        |        |   IIIII|IIIIII  |  11  | BufferFullness |                                |
+|        |        |        |        |        |        |      JJ|   2  | RDBsInFrame    | RDBs in Frame. Should be Zero  |
 ```
 
 
@@ -174,5 +182,6 @@ audioContext.decodeAudioData(arrayBuffer, function(audioBuffer) {
 - [Encoder Delay - Apple Technical Note TN2258](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
     - [QuickTime file format Spec](https://developer.apple.com/library/mac/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)
     - [Chromium issue 513178 - Short m4a sound files not playing through Web Audio API](https://bugs.chromium.org/p/chromium/issues/detail?id=513178)
+
 
 
