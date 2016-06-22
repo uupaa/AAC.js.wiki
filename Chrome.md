@@ -6,6 +6,10 @@ Chrome の AudioContext#decodeAudioData は ffmpeg を使役して aac/mp3/ogg �
 
 また、ffmpeg が返す duration は estimated duration であり、元々信頼性の低い情報なのですが、Chrome はこの情報を使って音声を鳴らそうとするため、音声が途中で切れてしまうという、より深刻な不具合も発生しています。
 
+# 不具合の再現と対策
+
+このエントリでは不具合の再現手順と、その対策について述べます。
+
 ## estimated duration
 
 Audacity のジェネレータを使い、2ch, 5秒のDTMFトーン(5s.wav, 882044 byte)を作成します。
