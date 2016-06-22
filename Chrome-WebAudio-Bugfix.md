@@ -1,5 +1,5 @@
 
-# Chrome の WebAudio API が抱える不具合
+# Chrome の WebAudio が抱える不具合と対策
 
 Chrome の AudioContext#decodeAudioData は ffmpeg を使役して aac/mp3/ogg をデコードしていますが、
 デコードの結果得られるPCMデータのduration(AudioBuffer.duration)が[本来の値よりも短くなる等の不具合](https://bugs.chromium.org/p/chromium/issues/list?can=1&q=decodeAudioData+ffmpeg&colspec=ID+Pri+M+Stars+ReleaseBlock+Component+Status+Owner+Summary+OS+Modified&x=m&y=releaseblock&cells=ids)が多数報告されている状態です。
