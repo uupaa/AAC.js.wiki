@@ -180,7 +180,7 @@ decodeAudioData 関係の不具合として Unity WebGL 書き出しを行った
 結局 [duration の最低値を保障する(伸長する)修正が行われています](https://chromium.googlesource.com/chromium/src.git/+/2243d6d6855a7efb494a6383c3d2482bd05c985c%5E%21/#F2)が、
 この修正は場当たり的なもので、この修正により duration の値が更に信頼できないものになってしまっています。
 
-この修正が入った Chrome 52 からは `Priming Samples (2112) + Remainder Samples (519) = 2631 Sample` 分の `2631 * 0.00002267573696 = 0.05965986394176秒` が追加されます。
+この修正が入った Chrome 52 からは `Priming Samples (2112) + Remainder Samples (519) = 2631 Sample` 分の `2631 * 0.00002267573696 = 0.05965986394176秒 (44100Hzの場合)` が追加されます。
 
 ```js
 var arrayBuffer = new Uint8Array(...).buffer;
