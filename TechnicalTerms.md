@@ -3,6 +3,8 @@
 
 AAC BitStream( ADTS + RawDataBlocks ) の基本的な構造は以下のようになっています。
 
+参考: [ADTS](http://wiki.multimedia.cx/index.php?title=ADTS)
+
 ```
 AAC BitStream format:
     +------------++----------------+
@@ -106,9 +108,10 @@ Raw Data Blocks (RDBs):
 
 ## Typical ADTS Header
 
-MPEG-4, AAC-LC, 44.1KHz, L/R の場合はこのような byte パターンになります。
+MPEG-4, AAC-LC, 44.1KHz, L/R ならば、ADTS Header は以下のような、Bit pattern になります。
 
 ```
+| byte 0 | byte 1 | byte 2 | byte 3 |
 |--------|--------|--------|--------|
 |11111111|11110001|01010000|011000..|
 |--------|--------|--------|--------|
@@ -118,16 +121,18 @@ MPEG-4, AAC-LC, 44.1KHz, L/R の場合はこのような byte パターンにな
 
 ## Calculate duration
 
+AAC BitStream を SyncWord で parse し、ADTS Frame(ADTS Header) をカウントすると、AAC 全体の duration を得ることができます。
+
 - 1秒当りのサンプリング数:
     - 1 sec / 44100 Hz = 0.00002267573696
 
-- 1 frame 当りの長さ(AAC-LC の 1 frame は 1024 samples):
+- 1 ADTS Frame 当りの長さ(AAC-LC の 1 frame は 1024 samples):
     - 0.00002267573696 * 1024 samples = 0.02321995464704 (1 frame に 0.02321秒分のデータが格納されている)
 
-- frame が 233個あればduration は 5.41秒になる
+- AAC BitStream に ADTS Frame が 233個格納されている場合に、AAC 全体の duration は 5.41秒になる
     - 0.02321995464704 * 233 = 5.41024943276032 sec
 
-Mac で `afinfo -r ` を実行すると、 AAC の正確な duration を取得することができます。
+`afinfo -r ` コマンドを使うと AAC の duration を取得することができます。
 
 ```
 $ afinfo -r test/assets/a000.aac
@@ -152,36 +157,3 @@ $ afinfo -r test/assets/a000.aac
 > ----
 
 ```
-
-## Chrome における duration の補正
-
-[Unity WebGL 書き出しを行った 10ms の音声を Chrome が適切に再生できない不具合がある](https://bugs.chromium.org/p/chromium/issues/detail?id=513178#c14)との事で、[Chrome 52 で duration の最低値を保障する(伸長する)修正が行われています](https://chromium.googlesource.com/chromium/src.git/+/2243d6d6855a7efb494a6383c3d2482bd05c985c%5E%21/#F2)。 この修正が入った Chrome では、 Priming Samples (2112) + Remainder Samples (519) で固定で 2631 Sample 分の duration (2631 * 0.00002267573696 = 0.05965986394176秒) が伸長された形になります。
-
-```js
-var arrayBuffer = new Uint8Array(...).buffer;
-
-audioContext.decodeAudioData(arrayBuffer, function(audioBuffer) {
-    console.dir({
-        duration:   audioBuffer.duration, // Chrome 52 から +0.05965986394176秒 されます
-        length:     audioBuffer.length,
-        sampleRate: audioBuffer.sampleRate,
-        numberOfChannels: audioBuffer.numberOfChannels
-    });
-
-    var source = audioContext.createBufferSource();
-    source.buffer = audioBuffer;
-    source.connect(audioContext.destination);
-    source.start(0);
-});
-```
-
-
-## Link
-
-- [ADTS](http://wiki.multimedia.cx/index.php?title=ADTS)
-- [Encoder Delay - Apple Technical Note TN2258](https://developer.apple.com/library/mac/technotes/tn2258/_index.html)
-    - [QuickTime file format Spec](https://developer.apple.com/library/mac/documentation/QuickTime/QTFF/QTFFAppenG/QTFFAppenG.html)
-    - [Chromium issue 513178 - Short m4a sound files not playing through Web Audio API](https://bugs.chromium.org/p/chromium/issues/detail?id=513178)
-
-
-
