@@ -98,13 +98,11 @@ xhr.send();
 ```
 
 
-### Chrome で AAC を再生するには
+## 対策
 
-Chrome の decodeAudioData に重大な欠陥があり、正しくデコードできていない事が分かりました。
+ここまでの説明で、Chrome の decodeAudioData には重大な欠陥がある事が明らかになりましたが、ここからは対策方法を説明します。
 
-この問題に対応するには AAC.js の ADTS.parse と ADTS.toBlob を使い、以下のようにコードを修正する必要があります。
-
-追加したロジックは以下の通りです
+decodeAudioData の問題に対応するには AAC.js の ADTS.parse と ADTS.toBlob を使い、コードを修正します。
 
 1. ADTS.parse で AAC BitStream をパースし、ADTS の情報を取得します
 2. ADTS.toBlob で無音部分を追加した Blob を作成します
@@ -113,7 +111,7 @@ Chrome の decodeAudioData に重大な欠陥があり、正しくデコード�
 4. 無音部分を追加したArrayBuffer を decodeAudioData で PCM に変換します
     - duration がある程度長くなっています
 5. sourceNode.start の第三引数 duration を指定することで再生時間を改めて指定します
-    - この処理は省略可能です。気になる人は付けてください
+    - この部分はあまり重要ではありません。省略可能です
 
 ```js
 <script src="../../lib/WebModule.js"></script>
@@ -169,6 +167,8 @@ xhr.open("GET", "./5s.aac");
 xhr.send();
 </script>
 ```
+
+以上の修正で、 AACの末尾がカットされ鳴らないという不具合を回避することができます
 
 ## 類似不具合
 ### in Unity
