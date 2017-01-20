@@ -101,7 +101,9 @@ Encoder Delay を除去せず再生すると、様々な謎現象に遭遇して
 AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ情報)を探し出し、その情報を元に Encoder Delayをカットする工程が必要となります。
 
 - TODO: MP4 の moov/udta/meta/ilst box の iTunSMPB から得られるとの情報があります
-- TODO: ts の場合はどこから?
+- TODO: MPEG-2 TS の場合はどこから?
+    - MPEG-2 TS の META DESCRIPTION には AUDIO と VIDEO のメタ情報を格納可能なため、META DESCRIPTION をデコードすれば Priming Samples を特定する情報を取得可能かもしれない
+    - [HTTP Live Streaming supports inclusion of timed metadata in ID3 format, carried in the MPEG-2 transport stream.](https://developer.apple.com/library/content/documentation/AudioVideo/Conceptual/HTTP_Live_Streaming_Metadata_Spec/2/2.html#//apple_ref/doc/uid/TP40010435-CH2-DontLinkElementID_9)
 
 ## Magic Number
 
