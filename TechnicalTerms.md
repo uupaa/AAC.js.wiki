@@ -20,15 +20,23 @@ ADTS Frame:
     +-----------------------+---------------+--------------------------+
 
 ADTS Header:
-    +---------------+--------+-----------+--------------------+-------------+
-    | SyncWord (12) | ID (1) | Layer (2) | CRC Prorection (1) | Profile (2) | +
-    +---------------+--------+-----------+--------------------+-------------+
-    +------------------+-------------+--------------+-----------------+----------+
-    | SamplingRate (4) | Private (1) | Channels (3) | Originality (1) | Home (1) | +
-    +------------------+-------------+--------------+-----------------+----------+
-    +-----------------+------------------+------------------+---------------------+
-    | Copyrighted (1) | Copyright ID (1) | FrameLength (13) | BufferFullness (11) |
-    +-----------------+------------------+------------------+---------------------+
+    | byte 0 | byte 1 | byte 2 | byte 3 | byte 4 | byte 5 | byte 6 | bits | field name     | note                           |
+    |--------|--------|--------|--------|--------|--------|--------|------|----------------|--------------------------------|
+    |11111111|1111    |        |        |        |        |        |  12  | SyncWord       | Every 0xFFF                    |
+    |        |    A   |        |        |        |        |        |   1  | MPEGVersionID  | 0 = MPEG-4, 1 = MPEG-2         |
+    |        |     00 |        |        |        |        |        |   2  | Layer          | Every Zero                     |
+    |        |       B|        |        |        |        |        |   1  | CRCProtection  | 0 = YES, 1 = NO                |
+    |        |        |CC      |        |        |        |        |   2  | Profile        | 1 = AAC-LC                     |
+    |        |        |  DDDD  |        |        |        |        |   4  | SamplingRate   | `0100` = 44100, `0111` = 22050 |
+    |        |        |      ~ |        |        |        |        |   1  | Private        |                                |
+    |        |        |       F|FF      |        |        |        |   3  | Channels       | 1 = CENTER, 2 = LEFT/RIGHT     |
+    |        |        |        |  ~     |        |        |        |   1  | Originality    |                                |
+    |        |        |        |   ~    |        |        |        |   1  | Home           |                                |
+    |        |        |        |    ~   |        |        |        |   1  | Copyrighted    |                                |
+    |        |        |        |     ~  |        |        |        |   1  | CopyrightID    |                                |
+    |        |        |        |      HH|HHHHHHHH|HHH     |        |  13  | FrameLength    | ADTS Header + CRC + RDBs       |
+    |        |        |        |        |        |   IIIII|IIIIII  |  11  | BufferFullness |                                |
+    |        |        |        |        |        |        |      JJ|   2  | RDBsInFrame    | RDBs in Frame. Should be Zero  |
 
 CRC:
     +-------------------+
