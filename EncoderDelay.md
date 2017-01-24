@@ -117,7 +117,7 @@ AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ�
 
 ## Magic Number
 
-Apple 製ツールの Priming Samples は 2112 です。
+Apple 製ツールの Priming Samples は 2112 とありますが、最新の macOS のデフォルトエンコーダは
 
 実は、このマジックナンバーは AAC Encoder 毎に異なります。
 
@@ -133,6 +133,7 @@ Apple 製ツールの Priming Samples は 2112 です。
 | libvo-aacenc     | 1600            |               |
 | libfdk_aac       | 2112            | 'Lavf' 'Lavc' |
 
+AAC Decoder は 適切な情報が(もしあれば)それを元に priming framesを除去した状態でデコードします。
 
 > 対応するAAC Decoderはそれぞれのpriming framesを仮定し、デコード時に除外するため、注意が必要です。
 > 例えばfaacでエンコードされたAACをiTunesでデコードすると 1024 - 2112 = 1088samples分のエンコード前のデータ成分が先頭から欠落します。
@@ -140,6 +141,33 @@ Apple 製ツールの Priming Samples は 2112 です。
 >
 > via http://looooooooop.blog35.fc2.com/blog-entry-1106.html
 
+また、以下の mediainfo のサイトには、より詳細な記述が存在します
+
+> The following M4A AAC file, iTunSMPB_Example.m4a, has a iTunSMPB tag which it would be nice to display the information from in MediaInfo so that MediaInfo can be a one-stop shop for people to get all their media information needs.
+> The tag is:
+>
+> ```
+> iTunSMPB 00000000 00000840 000001CA 00000000003F31F6 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+> iTunSMPB 00000000     2112      458          4141558 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+> ```
+>
+> It would be nice for MediaInfo to report the following information:  
+> iTunSMPB Encoder Delay (samples) = 2112  
+> iTunSMPB End Padding (samples) = 458  
+> iTunSMPB Original Sample Count = 4141558  
+> Also, MediaInfo should be consistent in that "Samples Count" is supposed to equal the sum of these three numbers = 4141558 + 458 + 2112 = 4144128.  
+>
+> The format of the iTunSMPB is explained here.
+> The reason why AAC files have encoder delay is explained here
+> The reason for the AAC End Padding is because AAC frame size is 1024 samples, so all AAC encoders add padding to fill up the last AAC frame until the total sample count is divisable by 1024. That is why all AAC files are supposed to have sample count divisable by 1024.
+>
+> via https://sourceforge.net/p/mediainfo/feature-requests/398/
+
+sin.m4a の場合はこのような値になります。
+
+![](https://gyazo.com/4eb2ed32c01504d058bcd3a815c16bcb.png)
+
+`iTunSMPB 00000000 00000840 00000278 000000000021A548 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
 
 
 # Encoder Delay の確認
