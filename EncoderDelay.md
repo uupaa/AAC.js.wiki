@@ -117,8 +117,7 @@ AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ�
 
 ## Magic Number
 
-Apple 製ツールの Priming Samples は 2112 とありますが、最新の macOS のデフォルトエンコーダは
-
+Apple 製ツールの Priming Samples は 2112 ですが、
 実は、このマジックナンバーは AAC Encoder 毎に異なります。
 
 | 環境             | Priming Samples | meta keyword |
@@ -160,7 +159,7 @@ AAC Decoder は 適切な情報が(もしあれば)それを元に priming frame
 >
 > via https://sourceforge.net/p/mediainfo/feature-requests/398/
 
-sin.m4a の場合はこのような値になります。
+Mac の finder 上で sin.wav から変換した sin.m4a の場合はこのような値になります。
 
 ![](https://gyazo.com/4eb2ed32c01504d058bcd3a815c16bcb.png)
 
