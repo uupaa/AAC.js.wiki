@@ -180,7 +180,9 @@ iTunSMPB        0     2112      632          2205000        0 (DEC)
 
 total = 2112 + 4141558 + 458 samples = 4144128 / 1024 = 4047 frames
 
-1 frame は 1024 sample なため、 Priming + ActualAudio + Remainder を 1024 で正確に割り切れる事ができます。(割り切れない場合はどこかがおかしいはずです)
+1 frame は 1024 sample なため、 Priming + ActualAudio + Remainder を 1024 で正確に割り切れる事ができます。(割り切れない場合はどこかがおかしいはずです)。
+
+sin.m4a を Audacity に読み込ませると、Priming を除去した状態の波形を生成しますが、後ろに若干の Remainder が残ってしまうようです。
 
 # Encoder Delay の確認
 
