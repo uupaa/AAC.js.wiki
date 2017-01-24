@@ -112,7 +112,7 @@ AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ�
         - 先頭のframe の ID_FIL(fill element) に 'Lavc57.24.102' が確認できます
     - ![](https://gyazo.com/377e5adad3dfef2775c3428bfe43ebdb.png)
     - ![](https://gyazo.com/557136a65fd563dd00312d5e48509a1b.png)
-
+    - ![](https://gyazo.com/2dac56525719ff1613e35ca95a6319b0.png)
 
 
 ## Magic Number
