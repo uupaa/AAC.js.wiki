@@ -100,10 +100,12 @@ Encoder Delay を除去せず再生すると、様々な謎現象に遭遇して
 
 AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ情報)を探し出し、その情報を元に Encoder Delayをカットする工程が必要となります。
 
-- TODO: MP4 の moov/udta/meta/ilst box の iTunSMPB から得られるとの情報があります
-- TODO: MPEG-2 TS の場合はどこから?
-    - MPEG-2 TS の META DESCRIPTION には AUDIO と VIDEO のメタ情報を格納可能なため、META DESCRIPTION をデコードすれば Priming Samples を特定する情報を取得可能かもしれない
-    - [HTTP Live Streaming supports inclusion of timed metadata in ID3 format, carried in the MPEG-2 transport stream.](https://developer.apple.com/library/content/documentation/AudioVideo/Conceptual/HTTP_Live_Streaming_Metadata_Spec/2/2.html#//apple_ref/doc/uid/TP40010435-CH2-DontLinkElementID_9)
+- MP4/M4A
+    - moov/udta/meta/ilst box の 'iTunSMPB' から得られるらしい
+- AAC
+    - Mac上で `ffmpeg -i a.wav a.aac` を実行すると先頭の frame の fill element (ID_FIL) に encoder の名前が ASCII 'Lavc57.24.102' で埋められている。Lavc の priming samples は 2112 
+- MPEG-2 TS
+    - MPEG-2 TS の META DESCRIPTION には AUDIO と VIDEO のメタ情報を格納可能なため、META DESCRIPTION をデコードすれば Priming Samples を特定する情報を取得可能かもしれない → TODO: 未解決
 
 ## Magic Number
 
@@ -111,16 +113,17 @@ Apple 製ツールの Priming Samples は 2112 です。
 
 実は、このマジックナンバーは AAC Encoder 毎に異なります。
 
-| 環境             | Priming Samples |
-|------------------|-----------------|
-| iTunes/QuickTime | 2112            |
-| Nero AAC-LC      | 2624            |
-| Nero HE-AAC      | 2336            |
-| Nero HE-AAC v2   | 2808            |
-| faac             | 1024            |
-| ffaac            | 1024            |
-| libavcodec       | 1024            |
-| libvo-aacenc     | 1600            |
+| 環境             | Priming Samples | meta keyword |
+|------------------|-----------------|--------------|
+| iTunes/QuickTime | 2112            | 'iTunSMPB'   |
+| Nero AAC-LC      | 2624            |              |
+| Nero HE-AAC      | 2336            |               |
+| Nero HE-AAC v2   | 2808            |               |
+| faac             | 1024            |               |
+| ffaac            | 1024            |               |
+| libavcodec       | 1024            |               |
+| libvo-aacenc     | 1600            |               |
+| libfdk_aac       | 2112            | 'Lavf' 'Lavc' |
 
 
 > 対応するAAC Decoderはそれぞれのpriming framesを仮定し、デコード時に除外するため、注意が必要です。
