@@ -83,7 +83,7 @@ AAC BitStream の frame数(ADTS+RDBs)をカウントし、次の式を使うと 
 例: (1 / 44100) * 1024 * 100 = 2.321995464704秒(100フレーム)
 ```
 
-上の式から得られるのは 無音部分(Encoder Delay)が含まれた状態の値なのですが、肝心の Encoder Delay に関する情報は AAC BitStream からは一切取得できません(有るのか無いのかも含めて)。
+上の式から得られるのは 無音部分(Encoder Delay)が含まれた状態の値なのですが、肝心の Encoder Delay に関する情報は AAC BitStream から(基本的に)取得できません。<ins>例外として、一部の Encoder は AAC の先頭の Frame に meta 情報を埋め込んでいるようです。</ins>
 
 
 ## Encoder Delay を処理しないとどうなるか
