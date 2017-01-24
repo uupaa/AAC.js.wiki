@@ -123,7 +123,7 @@ Apple 製ツールの Priming Samples は 2112 とありますが、最新の ma
 
 | 環境             | Priming Samples | meta keyword |
 |------------------|-----------------|--------------|
-| iTunes/QuickTime | 2112            | 'iTunSMPB'   |
+| iTunes/QuickTime | 2112            | 'iTunSMPB' in mp4 ilst box |
 | Nero AAC-LC      | 2624            |              |
 | Nero HE-AAC      | 2336            |               |
 | Nero HE-AAC v2   | 2808            |               |
@@ -131,7 +131,7 @@ Apple 製ツールの Priming Samples は 2112 とありますが、最新の ma
 | ffaac            | 1024            |               |
 | libavcodec       | 1024            |               |
 | libvo-aacenc     | 1600            |               |
-| libfdk_aac       | 2112            | 'Lavf' 'Lavc' |
+| libfdk_aac       | 2112            | 'Lavc' in AAC first frame |
 
 AAC Decoder は 適切な情報が(もしあれば)それを元に priming framesを除去した状態でデコードします。
 
@@ -167,15 +167,20 @@ sin.m4a の場合はこのような値になります。
 
 ![](https://gyazo.com/4eb2ed32c01504d058bcd3a815c16bcb.png)
 
-`iTunSMPB 00000000 00000840 00000278 000000000021A548 00000000` (HEX)
-`iTunSMPB        0     2112      632          2205000        0` (DEC)
+```
+iTunSMPB 00000000 00000840 00000278 000000000021A548 00000000 (HEX)
+iTunSMPB        0     2112      632          2205000        0 (DEC)
+```
 
-| Priming     |    2112 samples |
-| ActualAudio | 4141558 samples |
-| Remainder   |     458 samples |
-| total       | 2112 + 4141558 + 458 = 4144128 / 1024 = 4047 frames |
+|             | samples |
+|-------------|---------|
+| Priming     |    2112 |
+| ActualAudio | 4141558 |
+| Remainder   |     458 |
 
-1 frame は 1024 sample です。 Priming + ActualAudio + Remainder が 1024 で割り切れている事が分かります(割り切れない場合はどこかがおかしいはずです)
+total = 2112 + 4141558 + 458 samples = 4144128 / 1024 = 4047 frames
+
+1 frame は 1024 sample なため、 Priming + ActualAudio + Remainder を 1024 で正確に割り切れる事ができます。(割り切れない場合はどこかがおかしいはずです)
 
 # Encoder Delay の確認
 
