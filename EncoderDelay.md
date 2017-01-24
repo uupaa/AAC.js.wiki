@@ -147,8 +147,8 @@ AAC Decoder は 適切な情報が(もしあれば)それを元に priming frame
 > The tag is:
 >
 > ```
-> iTunSMPB 00000000 00000840 000001CA 00000000003F31F6 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
-> iTunSMPB 00000000     2112      458          4141558 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+> iTunSMPB 00000000 00000840 000001CA 00000000003F31F6 00000000 (HEX)
+> iTunSMPB        0     2112      458          4141558        0 (DEC)
 > ```
 >
 > It would be nice for MediaInfo to report the following information:  
@@ -167,8 +167,15 @@ sin.m4a の場合はこのような値になります。
 
 ![](https://gyazo.com/4eb2ed32c01504d058bcd3a815c16bcb.png)
 
-`iTunSMPB 00000000 00000840 00000278 000000000021A548 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+`iTunSMPB 00000000 00000840 00000278 000000000021A548 00000000` (HEX)
+`iTunSMPB        0     2112      632          2205000        0` (DEC)
 
+| Priming     |    2112 samples |
+| ActualAudio | 4141558 samples |
+| Remainder   |     458 samples |
+| total       | 2112 + 4141558 + 458 = 4144128 / 1024 = 4047 frames |
+
+1 frame は 1024 sample です。 Priming + ActualAudio + Remainder が 1024 で割り切れている事が分かります(割り切れない場合はどこかがおかしいはずです)
 
 # Encoder Delay の確認
 
