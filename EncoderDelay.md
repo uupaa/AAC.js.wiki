@@ -102,10 +102,18 @@ AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ�
 
 - MP4/M4A
     - moov/udta/meta/ilst box の 'iTunSMPB' から得られるらしい
-- AAC
-    - Mac上で `ffmpeg -i a.wav a.aac` を実行すると先頭の frame の fill element (ID_FIL) に encoder の名前が ASCII 'Lavc57.24.102' で埋められている。Lavc の priming samples は 2112 
+
 - MPEG-2 TS
     - MPEG-2 TS の META DESCRIPTION には AUDIO と VIDEO のメタ情報を格納可能なため、META DESCRIPTION をデコードすれば Priming Samples を特定する情報を取得可能かもしれない → TODO: 未解決
+
+- AAC
+    - `ffmpeg -i sin.wav -acodec libfdk_aac libfdk.aac` を実行すると、特にエンコーダ名は確認できない状態のAACファイルが生成されます(macOS 10.11.6, ffmpeg v3.0.1)
+    - `ffmpeg -i sin.wav default.aac` を実行すると、エンコーダ名が埋め込まれたAACファイルが生成されます(macOS 10.11.6, ffmpeg v3.0.1)
+        - 先頭のframe の ID_FIL(fill element) に 'Lavc57.24.102' が確認できます
+    - ![](https://gyazo.com/377e5adad3dfef2775c3428bfe43ebdb.png)
+    - ![](https://gyazo.com/557136a65fd563dd00312d5e48509a1b.png)
+
+
 
 ## Magic Number
 
