@@ -127,11 +127,8 @@ Apple 製ツールの Priming Samples は 2112 とありますが、最新の ma
 | Nero AAC-LC      | 2624            |              |
 | Nero HE-AAC      | 2336            |               |
 | Nero HE-AAC v2   | 2808            |               |
-| faac             | 1024            |               |
-| ffaac            | 1024            |               |
-| libavcodec       | 1024            |               |
-| libvo-aacenc     | 1600            |               |
-| libfdk_aac       | 2112            | 'Lavc' in AAC first frame |
+| `ffmpeg -acodec libfdk_aac` | 2112  | unknown      |
+| `ffmpeg -acodec aac`        | 1024  | 'Lavc' in AAC first frame |
 
 AAC Decoder は 適切な情報が(もしあれば)それを元に priming framesを除去した状態でデコードします。
 
