@@ -120,14 +120,17 @@ AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ�
 Apple 製ツールの Priming Samples は 2112 ですが、
 実は、このマジックナンバーは AAC Encoder 毎に異なります。
 
-| 環境             | Priming Samples | meta keyword |
-|------------------|-----------------|--------------|
-| iTunes/QuickTime | 2112            | 'iTunSMPB' in mp4 ilst box |
-| Nero AAC-LC      | 2624            |              |
-| Nero HE-AAC      | 2336            |               |
-| Nero HE-AAC v2   | 2808            |               |
-| `ffmpeg -acodec libfdk_aac` | 2112  | unknown      |
-| `ffmpeg -acodec aac`        | 1024  | 'Lavc' in AAC first frame |
+| 環境             | Priming<br>Samples | sec | meta keyword |
+|------------------|-----------------|----:|--------------|
+| iTunes/QuickTime | 2112            | 2112 * (1 / 44100) = 0.04789115645952 | 'iTunSMPB' in mp4 ilst box |
+| Nero AAC-LC      | 2624            | 2624 * (1 / 44100) = 0.05950113378304 |                            |
+| Nero HE-AAC      | 2336            | 2336 * (1 / 44100) = 0.05297052153856 |                            |
+| Nero HE-AAC v2   | 2808            | 2808 * (1 / 44100) = 0.06367346938368 |                            |
+| `ffmpeg -acodec libfdk_aac` | 2112  | 0.04789115645952 | unknown      |
+| `ffmpeg -acodec aac`        | 1024  | 0.02321995464704 | 'Lavc' in AAC first frame |
+
+- 0.00002267573696 = 1 / 44100
+- 0.00020833333333 = 1 / 48000
 
 AAC Decoder は 適切な情報が(もしあれば)それを元に priming framesを除去した状態でデコードします。
 
