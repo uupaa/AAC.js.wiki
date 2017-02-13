@@ -201,5 +201,6 @@ audioContext.decodeAudioData(arrayBuffer, function(audioBuffer) {
 ```
 
 
+## Buffer-under-run
 
-
+![](https://gyazo.com/733a62c9784b2642cf7234f8ecf969c6.png)
