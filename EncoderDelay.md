@@ -120,7 +120,7 @@ AAC Decoder は AAC Encoder(Muxer) が書き残した情報(恐らくはメタ�
 Apple 製ツールの Priming Samples は 2112 ですが、
 実は、このマジックナンバーは AAC Encoder 毎に異なります。
 
-| 環境             | Priming<br>Samples (44100Hz) | 判別方法 |
+| 環境             | Priming<br>Samples (sec in 44100Hz) | 判別方法 |
 |------------------|-------------------------|--------------|
 | iTunes/QuickTime | 2112 (0.04789115645952) | 存在する |
 | Nero AAC-LC      | 2624 (0.05950113378304) |         |
