@@ -127,7 +127,7 @@ Apple 製ツールの Priming Samples は 2112 ですが、
 | Nero HE-AAC      | 2336 (0.05297052153856) |         |
 | Nero HE-AAC v2   | 2808 (0.06367346938368) |         |
 | `ffmpeg -acodec libfdk_aac` | 2112 (0.04789115645952) |         |
-| `ffmpeg -acodec aac`        | 1024 (0.02321995464704) | 存在する |
+| `ffmpeg -acodec aac` (ネイティブEncoder) | 1024 (0.02321995464704) | 存在する |
 
 - 判別方法
     - iTunes/QuickTime では、文字列 'iTunSMPB' が mp4 file の ilst box に存在するため判別が可能
